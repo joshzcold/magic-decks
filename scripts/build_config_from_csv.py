@@ -47,14 +47,12 @@ def main() -> None:
     decklist = load_decklist(csv_path)
     config = {
         "decklist": decklist,
-        "adds": [],
         "cut_reasons": {},
         "lands": [],
         "ramp": [],
         "card_advantage": [],
         "interaction": [],
         "wrath": [],
-        "have_physical": [],
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

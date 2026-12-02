@@ -20,10 +20,10 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-OWNED_PATH = Path("data/owned_cards.csv")
+from collection import card_key, load_collection
+
 INDEX_PATH = Path("data/scryfall/default-cards-index.json")
 EDHREC_DIR = Path("data/edhrec")
-DECKS_DIR = Path("decks")
 EDHREC_URL = "https://json.edhrec.com/pages/commanders/{slug}.json"
 USER_AGENT = "MagicDeckBuilder/1.0"
 BASICS = {"Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"}
@@ -56,22 +56,7 @@ def front(name: str) -> str:
 
 
 def key(name: str) -> str:
-    return front(name).casefold()
-
-
-def fold(name: str) -> str:
-    return unicodedata.normalize("NFKD", key(name)).encode("ascii", "ignore").decode()
-
-
-def resolve_name(name: str, index: dict[str, dict], folded: dict[str, str]) -> str | None:
-    """Map an owned-card name to an index key, tolerating accents the sheet replaced with U+FFFD."""
-    if key(name) in index:
-        return key(name)
-    if "\ufffd" not in name:
-        return folded.get(fold(name))
-    pattern = re.compile(".".join(re.escape(part) for part in re.split("\ufffd+", key(name))) + "$")
-    matches = [k for f, k in folded.items() if pattern.match(f)]
-    return matches[0] if len(matches) == 1 else None
+    return card_key(name)
 
 
 def edhrec_slug(name: str) -> str:
@@ -104,35 +89,12 @@ def load_index() -> dict[str, dict]:
     return {key(name): card for name, card in index.items()}
 
 
-def load_deck_usage() -> Counter:
-    used: Counter = Counter()
-    for path in DECKS_DIR.glob("*.txt"):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            match = re.match(r"(\d+)\s+(.+)", line.strip())
-            if match:
-                used[key(match.group(2))] += int(match.group(1))
-    return used
-
-
 def load_available(index: dict[str, dict], include_deck_cards: bool) -> tuple[dict[str, dict], list[str]]:
-    if not OWNED_PATH.exists():
-        raise SystemExit("Owned cards missing. Run fetch_owned_cards.py first.")
-    owned: Counter = Counter()
-    unknown = []
-    folded = {fold(k): k for k in index}
-    with OWNED_PATH.open(encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            name = row.get("Name", "")
-            resolved = resolve_name(name, index, folded)
-            if resolved is None:
-                # Token and emblem printings (T-prefixed set codes) are expected to be missing.
-                set_code = row.get("Set code", "")
-                if not (len(set_code) == 4 and set_code.startswith("T")) and "Emblem" not in name:
-                    unknown.append(name)
-                continue
-            owned[resolved] += int(row.get("Quantity") or 1)
-    used = Counter() if include_deck_cards else load_deck_usage()
-    available = {k: index[k] for k, qty in owned.items() if qty - used.get(k, 0) > 0}
+    """Index entries for collection cards not committed to an active deck in decks/."""
+    col = load_collection()
+    counts = col.owned if include_deck_cards else col.free()
+    available = {k: index[k] for k in counts if k in index}
+    unknown = [col.names.get(k, k) for k in counts if k not in index and k not in col.tokens]
     return available, unknown
 
 
@@ -267,7 +229,7 @@ def main() -> None:
     parser.add_argument("--commander", help="Show a detailed owned/missing report for one commander")
     parser.add_argument("--top", type=int, default=25, help="Rows to print in the ranking (default 25)")
     parser.add_argument("--output", default="tmp/buildable_commanders.csv", help="Ranking CSV path")
-    parser.add_argument("--include-deck-cards", action="store_true", help="Treat cards in decks/*.txt as available")
+    parser.add_argument("--include-deck-cards", action="store_true", help="Treat cards in active decks (decks/*.txt) as available")
     parser.add_argument("--no-edhrec", action="store_true", help="Skip EDHREC and rank by local pool only")
     parser.add_argument("--refresh-edhrec", action="store_true", help="Ignore the EDHREC cache")
     parser.add_argument("--max-age-days", type=int, default=21, help="EDHREC cache lifetime (default 21)")
