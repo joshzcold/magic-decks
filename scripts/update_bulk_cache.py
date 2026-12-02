@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -45,6 +46,7 @@ def main() -> None:
         "--local",
         help="Use a local bulk JSON file instead of downloading",
     )
+    parser.add_argument("--keep-old", action="store_true", help="Keep previously downloaded bulk files")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -72,7 +74,8 @@ def main() -> None:
         raise SystemExit("default_cards bulk entry not found.")
 
     updated_at = entry.get("updated_at")
-    download_uri = entry.get("download_uri")
+    # Scryfall replaced download_uri (JSON array) with jsonl_download_uri (gzipped JSONL) in late 2026.
+    download_uri = entry.get("jsonl_download_uri") or entry.get("download_uri")
     if not updated_at or not download_uri:
         raise SystemExit("Bulk data entry missing updated_at or download_uri.")
 
@@ -81,12 +84,15 @@ def main() -> None:
         print("Bulk data already up to date.")
         return
 
-    output_path = DATA_DIR / f"default-cards-{updated_at.replace(':', '').replace('-', '')}.json"
+    suffix = ".jsonl.gz" if download_uri.endswith(".jsonl.gz") else ".json"
+    output_path = DATA_DIR / f"default-cards-{updated_at.replace(':', '').replace('-', '')}{suffix}"
     print(f"Downloading bulk data to {output_path}")
-    request = Request(download_uri, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    request = Request(download_uri, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    tmp_path = output_path.with_name(output_path.name + ".part")
     try:
-        with urlopen(request, timeout=60) as response:
-            output_path.write_bytes(response.read())
+        with urlopen(request, timeout=60) as response, tmp_path.open("wb") as out:
+            shutil.copyfileobj(response, out, 1 << 20)
+        tmp_path.replace(output_path)
     except HTTPError as exc:
         body = exc.read().decode("utf-8") if exc.fp else ""
         message = body.strip() or f"HTTP {exc.code}"
@@ -101,6 +107,11 @@ def main() -> None:
     }
     META_PATH.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(f"Updated metadata at {META_PATH}")
+    if not args.keep_old:
+        for stale in DATA_DIR.glob("default-cards-*"):
+            if stale != output_path and stale.name.startswith("default-cards-2"):
+                stale.unlink()
+                print(f"Removed old bulk file {stale}")
 
 
 if __name__ == "__main__":

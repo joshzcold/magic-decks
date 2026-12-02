@@ -85,11 +85,11 @@ def main() -> None:
         if matches:
             print(f"\nOwned: {args.lookup}")
             for m in matches:
-                binder = m.get("Binder Name", "?")
+                printing = f"{m.get('Set code', '?')} #{m.get('Collector number', '?')}"
                 qty = m.get("Quantity", "?")
                 foil = " (foil)" if m.get("Foil", "normal") != "normal" else ""
                 condition = m.get("Condition", "")
-                print(f"  {qty}x  binder={binder}  condition={condition}{foil}")
+                print(f"  {qty}x  set={printing}  condition={condition}{foil}")
         else:
             print(f"\nNot owned: {args.lookup}")
 

@@ -18,7 +18,18 @@ This saves to `data/owned_cards.csv`. Look up a specific card:
 python3 ./scripts/fetch_owned_cards.py --no-sync --lookup "Sol Ring"
 ```
 
-Use `--no-sync` to skip the download when the cache is already fresh. The sheet is a ManaBox export with columns: Binder Name, Name, Quantity, Foil, Condition, Scryfall ID.
+Use `--no-sync` to skip the download when the cache is already fresh. The sheet is a ManaBox export with columns including Name, Set code, Collector number, Foil, Rarity, Quantity, Scryfall ID, Condition and Added. There is no binder column, so cards already in a built deck are inferred from `decks/*.txt`. Some accented names (e.g. Mauhúr) arrive with corrupted characters from the sheet; `find_buildable_commanders.py` matches them anyway.
+
+## Finding Buildable Commanders
+
+Use the `buildable-decks` skill, or run the ranking directly:
+
+```bash
+python3 ./scripts/find_buildable_commanders.py --top 30
+python3 ./scripts/find_buildable_commanders.py --commander "Baird, Argivian Recruiter"
+```
+
+The ranking scores every owned commander by how much of its EDHREC recommended list (weighted by inclusion rate and synergy) you own and have free. Cards listed in `decks/*.txt` count as in use unless `--include-deck-cards` is passed. EDHREC responses are cached in `data/edhrec/` for 21 days. The `--commander` report writes `tmp/<commander>_edhrec.csv` with owned and missing recommendations.
 
 ## Import
 
@@ -59,6 +70,8 @@ Before building a deck CSV, ensure the bulk data cache and index are up to date:
 python3 ./scripts/update_bulk_cache.py
 python3 ./scripts/build_bulk_index.py
 ```
+
+Scryfall now serves bulk data as gzipped JSONL; the cache keeps only the latest download (pass `--keep-old` to keep previous files). The index includes `type_line`, `color_identity`, `mana_cost`, `keywords`, `commander_legal` and `edhrec_rank` in addition to price and oracle text.
 
 If you already downloaded a bulk JSON, register it locally:
 

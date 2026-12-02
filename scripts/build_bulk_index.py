@@ -6,9 +6,10 @@
 # ///
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 
 DATA_DIR = Path("data/scryfall")
@@ -29,14 +30,32 @@ def load_bulk_path() -> Path:
     return bulk_path
 
 
+def iter_bulk_cards(path: Path) -> Iterator[dict[str, Any]]:
+    if path.name.endswith(".jsonl.gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    yield json.loads(line)
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise SystemExit("Bulk file should be a JSON array.")
+    yield from data
+
+
+def card_oracle_text(card: dict[str, Any]) -> str:
+    if card.get("oracle_text"):
+        return card["oracle_text"]
+    faces = card.get("card_faces") or []
+    return "\n//\n".join(f.get("oracle_text", "") for f in faces if isinstance(f, dict))
+
+
 def main() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     bulk_path = load_bulk_path()
     print(f"Loading bulk data: {bulk_path}")
 
-    data = json.loads(bulk_path.read_text(encoding="utf-8"))
-    if not isinstance(data, list):
-        raise SystemExit("Bulk file should be a JSON array.")
+    data = iter_bulk_cards(bulk_path)
 
     index: dict[str, dict[str, Any]] = {}
     for card in data:
@@ -92,14 +111,22 @@ def main() -> None:
             "set": card.get("set", ""),
             "rarity": card.get("rarity", ""),
             "cmc": card.get("cmc", ""),
-            "oracle_text": card.get("oracle_text", ""),
+            "oracle_text": card_oracle_text(card),
+            "type_line": card.get("type_line", ""),
+            "mana_cost": card.get("mana_cost", "") or " // ".join(
+                f.get("mana_cost", "") for f in card.get("card_faces") or [] if isinstance(f, dict)
+            ),
+            "color_identity": card.get("color_identity", []),
+            "keywords": card.get("keywords", []),
+            "commander_legal": (card.get("legalities") or {}).get("commander") == "legal",
+            "edhrec_rank": card.get("edhrec_rank"),
             "price_usd": prices.get("usd", ""),
             "image_normal": image_uris.get("normal", ""),
             "released_at": released_at,
             "is_premium": is_premium,
         }
 
-    INDEX_PATH.write_text(json.dumps(index, indent=2), encoding="utf-8")
+    INDEX_PATH.write_text(json.dumps(index), encoding="utf-8")
     print(f"Wrote index: {INDEX_PATH}")
 
 
