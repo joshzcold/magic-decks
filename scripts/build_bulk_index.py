@@ -15,6 +15,7 @@ from typing import Any, Iterator
 DATA_DIR = Path("data/scryfall")
 META_PATH = DATA_DIR / "default-cards.meta.json"
 INDEX_PATH = DATA_DIR / "default-cards-index.json"
+SET_TYPES_PATH = DATA_DIR / "set-types.json"
 
 
 def load_bulk_path() -> Path:
@@ -58,9 +59,12 @@ def main() -> None:
     data = iter_bulk_cards(bulk_path)
 
     index: dict[str, dict[str, Any]] = {}
+    set_types: dict[str, str] = {}
     for card in data:
         if not isinstance(card, dict):
             continue
+        if card.get("set"):
+            set_types[card["set"]] = card.get("set_type", "")
         name = card.get("name")
         if not name:
             continue
@@ -127,7 +131,8 @@ def main() -> None:
         }
 
     INDEX_PATH.write_text(json.dumps(index), encoding="utf-8")
-    print(f"Wrote index: {INDEX_PATH}")
+    SET_TYPES_PATH.write_text(json.dumps(set_types, sort_keys=True), encoding="utf-8")
+    print(f"Wrote index: {INDEX_PATH} and {SET_TYPES_PATH}")
 
 
 if __name__ == "__main__":

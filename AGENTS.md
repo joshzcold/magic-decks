@@ -16,7 +16,10 @@ Card ownership is tracked in **Mythic Tools**.
 ```bash
 python3 ./scripts/collection.py                       # totals, per-deck missing cards, over-committed cards
 python3 ./scripts/collection.py --lookup "Sol Ring"   # owned / in which decks / free
+python3 ./scripts/collection.py --write-clean tmp/collection_clean.csv  # copy without double-entered deck rows
 ```
+
+`collection.py` warns when an active deck looks entered into the collection twice (an extra blank-purchase-price row for most of its cards), which makes its cards look free. Fix the export in Mythic Tools, or pass `--collection tmp/collection_clean.csv` to `collection.py`, `find_buildable_commanders.py` and `deck.py` until then.
 
 All scripts share this logic through `scripts/collection.py`. The config-to-deck link is by name: `<name>_config.json` ↔ `decks/<name>.txt` (override with `--deck`).
 
@@ -27,9 +30,11 @@ Use the `buildable-decks` skill, or run the ranking directly:
 ```bash
 python3 ./scripts/find_buildable_commanders.py --top 30
 python3 ./scripts/find_buildable_commanders.py --commander "Baird, Argivian Recruiter"
+python3 ./scripts/find_buildable_commanders.py --cost --budget 100 --sort cost   # cost to finish EDHREC's average deck
+python3 ./scripts/find_buildable_commanders.py --popular --cost                  # EDHREC's top commanders, owned or not
 ```
 
-The ranking scores every owned commander by how much of its EDHREC recommended list (weighted by inclusion rate and synergy) you own and have free. Cards in active decks count as in use unless `--include-deck-cards` is passed. EDHREC responses are cached in `data/edhrec/` for 21 days. The `--commander` report writes `tmp/<commander>_edhrec.csv` with owned and missing recommendations.
+The ranking scores every owned commander by how much of its EDHREC recommended list (weighted by inclusion rate and synergy) you own and have free, and by how many free cards fit its theme even when EDHREC doesn't list them. Commanders owned from a Commander precon are skipped unless `--include-precon` is passed. Cards in active decks count as in use unless `--include-deck-cards` is passed. EDHREC responses are cached in `data/edhrec/` for 21 days. The `--commander` report writes `tmp/<commander>_edhrec.csv` with owned and missing recommendations, plus owned on-theme cards EDHREC doesn't list.
 
 ## Import
 

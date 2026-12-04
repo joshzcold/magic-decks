@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
-from collection import BASICS, card_key, deck_name_for, load_collection
+from collection import BASICS, card_key, deck_name_for, load_collection, set_collection_path
 from validate_deck_config import active_cards, report, validate
 
 INDEX_PATH = Path("data/scryfall/default-cards-index.json")
@@ -81,7 +81,9 @@ def main() -> None:
     parser.add_argument("config", help="Deck config JSON")
     parser.add_argument("--deck", help="Deck name; matches decks/<name>.txt when rebuilding an active deck")
     parser.add_argument("--no-live-prices", action="store_true", help="Use bulk index prices for buy cards")
+    parser.add_argument("--collection", help="Collection CSV to read instead of collection/collection.csv")
     args = parser.parse_args()
+    set_collection_path(args.collection)
 
     config_path = Path(args.config)
     config = json.loads(config_path.read_text(encoding="utf-8"))

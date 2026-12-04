@@ -59,6 +59,8 @@ class Collection:
     decks: dict[str, Counter] = field(default_factory=dict)
     tokens: set[str] = field(default_factory=set)
     printings: dict[str, list[str]] = field(default_factory=dict)
+    suspect: Counter = field(default_factory=Counter)
+    path: Path = COLLECTION_PATH
 
     def used(self, exclude_deck: str | None = None) -> Counter:
         total: Counter = Counter()
@@ -86,20 +88,64 @@ class Collection:
             result[key] = (self.owned.get(key, 0), {d: c[key] for d, c in self.decks.items() if key in c})
         return result
 
+    def duplicated_decks(self, share: float = 0.5) -> dict[str, int]:
+        """Active decks that look entered into the collection twice, with their suspect card count.
 
-def load_collection(collection_path: Path = COLLECTION_PATH, decks_dir: Path = DECKS_DIR) -> Collection:
+        A card is suspect when it has a row with a blank purchase price and more copies than that row; a deck is
+        flagged when at least `share` of its non-basic cards are suspect."""
+        result = {}
+        for deck, cards in self.decks.items():
+            names = [k for k in cards if k not in BASICS]
+            hits = sum(1 for k in names if 0 < self.suspect.get(k, 0) < self.owned.get(k, 0))
+            if names and hits / len(names) >= share:
+                result[deck] = hits
+        return result
+
+
+def dedupe_rows(rows: list[dict], decks: dict[str, Counter]) -> tuple[list[dict], int]:
+    """Drop suspect duplicate rows for cards in the given decks, up to each deck's copy count."""
+    need: Counter = Counter()
+    for cards in decks.values():
+        need.update({k: q for k, q in cards.items() if k not in BASICS})
+    kept, removed = [], 0
+    for row in rows:
+        k = card_key(row_name(row))
+        if is_suspect(row) and need[k] > 0:
+            qty = int(row.get("Quantity") or 1)
+            take = min(qty, need[k])
+            need[k] -= take
+            removed += take
+            if qty == take:
+                continue
+            row = {**row, "Quantity": str(qty - take)}
+        kept.append(row)
+    return kept, removed
+
+
+def row_name(row: dict) -> str:
+    return (row.get("English Name") or row.get("Card Name") or "").strip()
+
+
+def is_suspect(row: dict) -> bool:
+    return not (row.get("Purchase Price (USD)") or "").strip()
+
+
+def load_collection(collection_path: Path | None = None, decks_dir: Path = DECKS_DIR) -> Collection:
+    collection_path = collection_path or COLLECTION_PATH
     if not collection_path.exists():
         raise SystemExit(
             f"Collection not found at {collection_path}. Export it from Mythic Tools as CSV and save it there."
         )
-    col = Collection()
+    col = Collection(path=collection_path)
     with collection_path.open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
-            name = (row.get("English Name") or row.get("Card Name") or "").strip()
+            name = row_name(row)
             if not name:
                 continue
             key = card_key(name)
             col.owned[key] += int(row.get("Quantity") or 1)
+            if is_suspect(row):
+                col.suspect[key] += int(row.get("Quantity") or 1)
             col.names.setdefault(key, name)
             finish = "" if (row.get("Finish") or "nonfoil") == "nonfoil" else f" {row['Finish']}"
             where = f" in {row['Container Name']}" if row.get("Container Name") else ""
@@ -119,13 +165,51 @@ def deck_name_for(path: str | Path) -> str:
     return stem[: -len("_config")] if stem.endswith("_config") else stem
 
 
+def set_collection_path(path: str | Path | None) -> None:
+    """Point every later load_collection() call at another export, such as a cleaned copy."""
+    global COLLECTION_PATH
+    if path:
+        COLLECTION_PATH = Path(path)
+
+
+def warn_duplicates(col: Collection, file=None) -> None:
+    dupes = col.duplicated_decks()
+    if not dupes:
+        return
+    print("Warning: these active decks look entered into the collection twice, so their cards count as free:",
+          file=file)
+    for deck, hits in dupes.items():
+        print(f"  decks/{deck}.txt: {hits} cards with an extra blank-purchase-price row", file=file)
+    print("  Remove the duplicates in Mythic Tools and re-export, or use a cleaned copy:\n"
+          "  python3 ./scripts/collection.py --write-clean tmp/collection_clean.csv"
+          " then pass --collection tmp/collection_clean.csv", file=file)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--lookup", metavar="NAME", action="append", help="Show owned, in-deck and free copies")
     parser.add_argument("--summary", action="store_true", help="Show collection and active deck totals")
+    parser.add_argument("--collection", help=f"Collection CSV to read (default {COLLECTION_PATH})")
+    parser.add_argument("--write-clean", metavar="PATH",
+                        help="Write a copy of the collection without the duplicate rows of double-entered decks")
     args = parser.parse_args()
 
+    set_collection_path(args.collection)
     col = load_collection()
+    if args.write_clean:
+        dupes = col.duplicated_decks()
+        with col.path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            fields, rows = reader.fieldnames, list(reader)
+        rows, removed = dedupe_rows(rows, {d: col.decks[d] for d in dupes})
+        out = Path(args.write_clean)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"Removed {removed} duplicate copies from {', '.join(dupes) or 'no decks'}. Wrote {out}")
+        return
     if args.lookup:
         for name in args.lookup:
             key = card_key(name)
@@ -136,7 +220,7 @@ def main() -> None:
             print(f"{label}: owned {owned}, in decks [{usage}], free {col.free_count(name)}")
         return
 
-    print(f"Collection: {sum(col.owned.values())} cards, {len(col.owned)} unique ({COLLECTION_PATH})")
+    print(f"Collection: {sum(col.owned.values())} cards, {len(col.owned)} unique ({col.path})")
     print(f"Free for new decks: {sum(col.free().values())} cards, {len(col.free())} unique")
     for deck, cards in col.decks.items():
         missing = [k for k, n in cards.items() if k not in BASICS and col.owned.get(k, 0) < n]
@@ -146,6 +230,9 @@ def main() -> None:
         print("\nOver-committed (used in active decks more times than owned):")
         for key, (owned, decks) in sorted(over.items()):
             print(f"  {col.names.get(key, key)}: owned {owned}, used {decks}")
+    if col.duplicated_decks():
+        print()
+        warn_duplicates(col)
 
 
 if __name__ == "__main__":
