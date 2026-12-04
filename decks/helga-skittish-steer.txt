@@ -1,0 +1,76 @@
+1 Helga, Skittish Seer (BLB) 217
+1 Doc Samson, Super Psychiatrist (MSH) 164
+1 Earth Kingdom General (TLA) 173
+1 Forgotten Ancient (BLC) 217
+1 Ghalta, Primal Hunger (FDN) 222
+1 Hooded Hydra (MKC) 171
+1 Kalonian Hydra (BLC) 226
+1 Managorger Hydra (BLC) 230
+1 Mangara, the Diplomat (TDC) 124
+1 Meltstrider Eulogist (EOE) 197
+1 Michelangelo, Weirdness to 11 (TMT) 121
+1 Pterafractyl (SOS) 215
+1 Quandrix, the Proof (SOS) 218
+1 Radagast of Rhosgobel (HOB) 136
+1 Sunscorch Regent (BLC) 158
+1 Sunshower Druid (BLB) 195
+1 Tanufel Rimespeaker (ECL) 77
+1 The Blue Spirit (TLE) 90
+1 The Goose Mother (SOC) 312
+1 Twenty-Toed Toad (BLC) 16
+1 Weathered Wayfarer (LTC) 183
+1 Wildwood Scourge (FDN) 236
+1 Airship Crash (FIN) 171
+1 Broken Wings (FDN) 214
+1 Filter Out (MAT) 7
+1 Frantic Search (TDC) 153
+1 Generous Gift (BLC) 106
+1 Giant Growth (MSH) 167
+1 Overprotect (BLB) 185
+1 Path to Exile (ECC) 65
+1 Polliwallop (BLB) 189
+1 Quick Study (SOS) 65
+1 Run Away Together (BLB) 67
+1 Swords to Plowshares (BLC) 109
+1 Farseek (LTC) 244
+1 Felling Blow (FDN) 105
+1 Growth Curve (SOS) 193
+1 Harmonize (ECC) 111
+1 Mind into Matter (SOS) 202
+1 Nature's Lore (FIC) 311
+1 Promise of Loyalty (BLC) 148
+1 Rampant Growth (2X2) 155
+1 Reach the Horizon (FIN) 195
+1 Restorative Technique (MSH) 183
+1 Scale the Heights (ZNR) 202
+1 Secret Rendezvous (BLC) 152
+1 Shared Roots (TLA) 196
+1 Troll Negotiations (HOB) 138
+1 Arcane Signet (M3C) 283
+1 Chromatic Lantern (LTC) 275
+1 Sol Ring (LTC) 284
+1 Swiftfoot Boots (TDC) 328
+1 Banishing Light (J25) 96
+1 Blanchwood Armor (FDN) 213
+1 Coastal Piracy (TLE) 156
+1 Communal Brewing (BLC) 29
+1 Puca's Covenant (ECC) 18
+1 Rancor (MAR) 82
+1 Simic Ascendancy (BLC) 260
+1 Stuck in Summoner's Sanctum (FIN) 76
+1 Super Strength (MSH) 189
+1 Telepathy (M10) 74
+1 Witness Protection (FDN) 168
+1 Blossoming Sands (TDM) 251
+1 Blossoming Sands (NEO) 265
+9 Forest (MDD) 301
+9 Island (MDD) 294
+1 Meditation Pools (TLA) 272
+1 Mutant Town (TMT) 187
+1 Paradox Gardens (SOS) 258
+9 Plains (MDD) 292
+1 Suburban Sanctuary (SPM) 185
+1 Thriving Grove (ECC) 171
+1 Thriving Heath (TLE) 262
+2 Thriving Isle (ECC) 173
+1 University Campus (SPM) 186

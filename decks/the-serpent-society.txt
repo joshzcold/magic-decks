@@ -1,0 +1,75 @@
+1 The Serpent Society (MSH) 226
+1 Aveline de Grandpré (ACR) 40
+1 Bilious Skulldweller (ONE) 83
+1 Birds of Paradise (LTC) 235
+1 Black Widow, Deadly Hunter (MSC) 648
+1 Bloated Contaminator (ONE) 159
+1 Bushmaster, Coiled Henchman (MSC) 716
+1 Contaminant Grafter (ONC) 17
+1 Dreaded Bat-Cloud (HOB) 66
+1 Enduring Tenacity (DSK) 95
+1 Evolution Sage (ECC) 105
+1 Frog Butler (TMT) 114
+1 Fumulus, the Infestation (J25) 42
+1 Fynn, the Fangbearer (FDN) 637
+1 Glissa Sunslayer (ECC) 122
+1 Gwenom, Remorseless (SPM) 56
+1 Hooded Blightfang (M21) 104
+1 Hornet Nest (TDC) 259
+1 Hornet Queen (MKC) 172
+1 Leyline Prowler (C21) 222
+1 Marauding Blight-Priest (FDN) 178
+1 Nightshade Dryad (MH3) 163
+1 Noxious Newt (SOS) 155
+1 Ohran Frostfang (OTC) 199
+1 Saryth, the Viper's Fang (MKC) 185
+1 South Wind Avatar (TMT) 78
+1 Tergrid, God of Fright (KHM) 112
+1 Vampire Nighthawk (FDN) 186
+1 Venerated Rotpriest (ONE) 192
+1 Vraska, the Silencer (OTJ) 237
+1 White Widow, Yelena Belova (MSC) 676
+1 Assassin's Trophy (ECC) 119
+1 Beast Within (TDC) 249
+1 Culling the Weak (SOA) 27
+1 Dina's Guidance (SOS) 184
+1 Gift of the Viper (MH3) 156
+1 Go for the Throat (LTC) 201
+1 Hazel's Nocturne (BLB) 97
+1 Infectious Bite (ONE) 172
+1 Murder (DSK) 110
+1 Naturalize (M19) 190
+1 Origin of Metalbending (TLA) 187
+1 Return to Nature (MID) 195
+1 Root Snare (M19) 199
+1 Cultivate (ECC) 103
+1 Explore (BLC) 216
+1 Grapple with Death (SOS) 192
+1 Harmonize (ECC) 111
+1 Pull from the Grave (SOS) 95
+1 Reanimate (CC2) 5
+1 Revive the Shire (LTR) 185
+1 Shared Roots (TLA) 196
+1 They Went This Way (MKM) 178
+1 Villainous Wrath (SPM) 74
+1 Cauldron of Essence (SOS) 179
+1 Contagion Clasp (ECC) 140
+1 Crude Bent Blade (HOB) 63
+1 Pristine Talisman (LTC) 283
+1 Sol Ring (M3C) 305
+1 Carpet of Flowers (USG) 240
+1 Cruel Reality (AKH) 84
+1 Heroic Feast (MSH) 172
+1 Phyrexian Arena (CC2) 4
+1 Training Regimen (MSH) 192
+1 Ba Sing Se (TLA) 266
+1 Deathcap Glade (SOS) 253
+1 Foggy Bottom Swamp (TLA) 269
+12 Forest (MDD) 301
+1 Hidden Grotto (BLB) 254
+1 Mudflat Village (BLB) 257
+1 Subterranean Cavern (MSH) 273
+15 Swamp (MDD) 296
+1 Thriving Grove (ECC) 171
+1 Thriving Moor (TLE) 264
+1 Titan's Grave (SOS) 266
