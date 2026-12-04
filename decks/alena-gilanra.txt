@@ -1,0 +1,75 @@
+1 Alena, Kessig Trapper (CMR) 160
+1 Gilanra, Caller of Wirewood (CMR) 230
+1 Balamb T-Rexaur (FIN) 173
+1 Boarding Party (PLST) CMR-163
+1 Cleanup Crew (SNC) 141
+1 Combustible Gearhulk (FIC) 292
+1 Cyclops of Eternal Fury (JOU) 92
+1 Dragonmaster Outcast (TDC) 211
+1 Drumhunter (C13) 142
+1 Etali, Primal Storm (FDN) 194
+1 Famished Worldsire (EOE) 182
+1 Galewind Moose (BLB) 173
+1 Garruk's Packleader (BLC) 218
+1 Generous Ent (LTR) 169
+1 Ghalta, Primal Hunger (J25) 77
+1 Giant Adephage (DSC) 179
+1 Goblin Goliath (J25) 557
+1 Hill Gigas (FIN) 141
+1 Honored Hydra (AKH) 172
+1 Hugs, Grisly Guardian (BLB) 218
+1 Inferno Titan (BLC) 198
+1 Mongoose Lizard (TLA) 148
+1 Orchard Strider (LTC) 253
+1 Quakestrider Ceratops (FDN) 110
+1 Rampaging Baloths (EOC) 104
+1 Raphael, the Nightwatcher (TMT) 103
+1 Red Hulk (MSH) 149
+1 Regal Behemoth (LCC) 251
+1 Rhino, Terrible Trampler (MSC) 730
+1 Saber-Tooth Moose-Lion (TLA) 194
+1 Savage Land Dinosaur (MSH) 185
+1 Savage Ventmaw (FDN) 665
+1 Shardless Outlander (J25) 28
+1 Slavering Branchsnapper (DSK) 198
+1 The Earth King (TLA) 172
+1 Thunderfoot Baloth (DSC) 201
+1 Trumpeting Carnosaur (LCI) 171
+1 Tyrant's Familiar (CM2) 125
+1 Ulvenwald Observer (EMN) 176
+1 Woodfall Primus (LTC) 264
+1 Broken Wings (BLC) 208
+1 Heroic Intervention (MAR) 80
+1 Hunter's Insight (CMM) 296
+1 Origin of Metalbending (TLA) 187
+1 Return of the Wildspeaker (ECC) 115
+1 Root Snare (M19) 199
+1 Cultivate (DSC) 174
+1 Dance with Calamity (MOC) 29
+1 Hunter's Prowess (E02) 33
+1 Kodama's Reach (ECC) 113
+1 Planar Engineering (SOS) 158
+1 Rishkar's Expertise (FDC) 226
+1 Shamanic Revelation (BLC) 237
+1 Skyshroud Claim (EOC) 107
+1 Tempt with Discovery (BLC) 124
+1 Wear Down (BLB) 203
+1 Elemental Bond (TDC) 254
+1 Fires of Yavimaya (CNS) 188
+1 Garruk's Uprising (ECC) 109
+1 Master's Guidance (TLE) 141
+1 Monstrous Vortex (MH3) 162
+1 Up the Beanstalk (PLST) WOE-195
+2 Cinder Glade (ECC) 146
+1 Command Tower (LCC) 325
+13 Forest (TRK) 311
+1 Game Trail (BLC) 306
+1 Kazandu Refuge (C19) 256
+1 Kessig Wolf Run (TDC) 375
+1 Mosswort Bridge (TRC) 391
+13 Mountain (TRK) 310
+1 Omashu City (TLA) 275
+1 Rootbound Crag (ECC) 163
+1 Spinerock Knoll (FDC) 314
+1 Temple of Abandon (TDC) 400
+1 Training Compound (MSH) 275

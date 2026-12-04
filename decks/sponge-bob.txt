@@ -1,0 +1,85 @@
+1 Jodah, the Unifier (SLD) 1932
+1 Arbaaz Mir (ACR) 138
+1 Arvad the Cursed (MOC) 317
+1 Atris, Oracle of Half-Truths (MUL) 34
+1 Baird, Argivian Recruiter (DMU) 195
+1 Bebop, Skull & Crossbones (TMC) 15
+1 Elena, Turk Recruit (FIC) 18
+1 Etali, Primal Storm (FDN) 194
+1 Fang, Roku's Companion (TLE) 115
+1 Fblthp, the Lost (RVR) 44
+1 Fire Lord Zuko (TLA) 221
+1 General Ferrous Rokiric (MH2) 198
+1 Hajar, Loyal Bodyguard (BRO) 211
+1 Kari Zev, Skyship Raider (LCC) 227
+1 Keruga, the Macrosage (IKO) 225
+1 Kolvori, God of Kinship (KHM) 181
+1 Linvala, Shield of Sea Gate (ZNR) 226
+1 Lonis, Cryptozoologist (MKC) 215
+1 Maja, Bretagard Protector (KHM) 222
+1 Mangara of Corondor (BBD) 98
+1 Niambi, Esteemed Speaker (M21) 222
+1 Omnath, Locus of All (MOM) 249
+1 Ornithopter of Paradise (DRC) 133
+1 Oviya Pashiri, Sage Lifecrafter (CMM) 311
+1 Piru, the Volatile (MH2) 207
+1 Radha, Coalition Warlord (MUL) 55
+1 Raff Capashen, Ship's Mage (CMM) 351
+1 Ratadrabik of Urborg (DMU) 312
+1 Rhys, the Evermore (ECL) 32
+1 Rishkar, Peema Renegade (BLC) 235
+1 Rocksteady, Mutant Marauder (TMC) 33
+1 Savanti Romero, Time's Exile (TMT) 72
+1 Serah Farron (FIN) 240
+1 Shanid, Sleepers' Scourge (DMC) 4
+1 Shanna, Sisay's Legacy (DOM) 204
+1 Tolsimir, Friend to Wolves (WAR) 224
+1 Umori, the Collector (MUL) 62
+1 Vega, the Watcher (KHM) 233
+1 Verix Bladewing (TDC) 243
+1 Viconia, Drow Apostate (CLB) 156
+1 Wraith, Vicious Vigilante (SPM) 160
+1 Yasharn, Implacable Earth (ZNR) 240
+1 Brokers Charm (SNC) 298
+1 Cabaretti Charm (SNC) 300
+1 Maestros Charm (SNC) 317
+1 Sylvan Reclamation (DMC) 170
+1 Escape to the Wilds (EOC) 115
+1 Lessons from Life (TMT) 155
+1 Traverse Eternity (WHO) 60
+1 Urza's Ruinous Blast (DOM) 39
+1 What Must Be Done (ACR) 11
+1 Yawgmoth's Vile Offering (DOM) 114
+1 Arcane Signet (BLC) 127
+1 Coalition Relic (A25) 223
+1 Commander's Sphere (ECC) 139
+1 Heroes' Podium (WHO) 242
+1 Sol Ring (BLC) 129
+1 Solar Transformer (DRC) 137
+1 Wayfarer's Bauble (TDC) 335
+1 Binding the Old Gods (ECC) 120
+1 Kellan Joins Up (OTJ) 212
+1 Rakdos Joins Up (OTJ) 225
+1 Canopy Vista (TDC) 343
+1 Cinder Glade (TMC) 61
+1 Command Tower (LCC) 325
+1 Crumbling Necropolis (WHO) 268
+1 Evolving Wilds (BLC) 302
+1 Exotic Orchard (BLC) 131
+4 Forest (TRK) 311
+1 Frontier Bivouac (ECC) 150
+4 Island (TRK) 308
+1 Jungle Shrine (FIC) 406
+4 Mountain (TRK) 310
+1 Murmuring Bosk (LTC) 320
+1 Opulent Palace (ECC) 157
+1 Path of Ancestry (LTC) 322
+4 Plains (TRK) 307
+4 Swamp (TRK) 309
+1 Terramorphic Expanse (ECC) 169
+1 Thriving Bluff (ECC) 170
+1 Thriving Grove (ECC) 171
+1 Thriving Heath (ECC) 172
+1 Thriving Isle (MSC) 581
+1 Thriving Moor (MSC) 582
+1 Uncharted Haven (FDN) 564
