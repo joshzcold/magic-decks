@@ -2,7 +2,7 @@
 """Collection and active-deck accounting.
 
 The collection is a Mythic Tools CSV export at collection/collection.csv. Active decks are
-decks/*.txt; every card in them is treated as pulled from the collection, so a card is only
+decks/<name>/deck.txt; every card in them is treated as pulled from the collection, so a card is only
 free for a new deck when owned copies exceed copies used across active decks.
 """
 from __future__ import annotations
@@ -154,14 +154,17 @@ def load_collection(collection_path: Path | None = None, decks_dir: Path = DECKS
             )
             if TOKEN_SET.match(row.get("Set Code") or "") or name.endswith(" Emblem"):
                 col.tokens.add(key)
-    for path in sorted(decks_dir.glob("*.txt")):
-        col.decks[path.stem] = load_deck(path, col.names)
+    for path in sorted(decks_dir.glob("*/deck.txt")):
+        col.decks[path.parent.name] = load_deck(path, col.names)
     return col
 
 
 def deck_name_for(path: str | Path) -> str:
-    """Map a config, csv or txt path to its decks/<name>.txt stem."""
-    stem = Path(path).stem
+    """Map a config, csv or txt path to its deck name, the folder of decks/<name>/deck.txt."""
+    path = Path(path)
+    if path.name == "deck.txt":
+        return path.parent.name
+    stem = path.stem
     return stem[: -len("_config")] if stem.endswith("_config") else stem
 
 
@@ -179,7 +182,7 @@ def warn_duplicates(col: Collection, file=None) -> None:
     print("Warning: these active decks look entered into the collection twice, so their cards count as free:",
           file=file)
     for deck, hits in dupes.items():
-        print(f"  decks/{deck}.txt: {hits} cards with an extra blank-purchase-price row", file=file)
+        print(f"  decks/{deck}/deck.txt: {hits} cards with an extra blank-purchase-price row", file=file)
     print("  Remove the duplicates in Mythic Tools and re-export, or use a cleaned copy:\n"
           "  python3 ./scripts/collection.py --write-clean tmp/collection_clean.csv"
           " then pass --collection tmp/collection_clean.csv", file=file)
@@ -224,7 +227,7 @@ def main() -> None:
     print(f"Free for new decks: {sum(col.free().values())} cards, {len(col.free())} unique")
     for deck, cards in col.decks.items():
         missing = [k for k, n in cards.items() if k not in BASICS and col.owned.get(k, 0) < n]
-        print(f"  decks/{deck}.txt: {sum(cards.values())} cards, {len(missing)} not in collection")
+        print(f"  decks/{deck}/deck.txt: {sum(cards.values())} cards, {len(missing)} not in collection")
     over = col.overcommitted()
     if over:
         print("\nOver-committed (used in active decks more times than owned):")

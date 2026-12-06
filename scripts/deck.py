@@ -79,7 +79,7 @@ def money(value: str | None) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("config", help="Deck config JSON")
-    parser.add_argument("--deck", help="Deck name; matches decks/<name>.txt when rebuilding an active deck")
+    parser.add_argument("--deck", help="Deck name; matches decks/<name>/deck.txt when rebuilding an active deck")
     parser.add_argument("--no-live-prices", action="store_true", help="Use bulk index prices for buy cards")
     parser.add_argument("--collection", help="Collection CSV to read instead of collection/collection.csv")
     args = parser.parse_args()
@@ -149,7 +149,7 @@ def main() -> None:
         more = f"; +{len(printings) - 3} more" if len(printings) > 3 else ""
         pull_lines.append(f"{count} {name}  # {'; '.join(printings[:3])}{more}")
     if put_back:
-        pull_lines += ["", f"# Remove from decks/{deck}.txt and return to the collection:"]
+        pull_lines += ["", f"# Remove from decks/{deck}/deck.txt and return to the collection:"]
         pull_lines += [f"{c} {n}" for n, c in sorted(put_back.items())]
     (out / "pull.txt").write_text("\n".join(pull_lines) + "\n", encoding="utf-8")
 
@@ -179,13 +179,13 @@ def main() -> None:
 
     print(f"\n{deck}: {sum(cards.values())} cards -> {out}/")
     if current:
-        print(f"  rebuilding active deck decks/{deck}.txt: {sum(put_back.values())} card(s) to put back")
+        print(f"  rebuilding active deck decks/{deck}/deck.txt: {sum(put_back.values())} card(s) to put back")
     print(f"  pull from collection: {sum(pull.values())} card(s)  (pull.txt)")
     print(f"  buy: {sum(buy.values())} card(s), ${total:.2f}  (buy.txt)")
     for line in buy_lines:
         print(f"    {line}")
     print("\nOnce assembled, import deck.txt into Mythic Tools and save the list as "
-          f"decks/{deck}.txt so its cards count as taken.")
+          f"decks/{deck}/deck.txt so its cards count as taken.")
 
 
 if __name__ == "__main__":

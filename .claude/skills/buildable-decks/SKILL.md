@@ -35,7 +35,7 @@ python3 ./scripts/find_buildable_commanders.py --top 30
 ```
 
 - First run fetches EDHREC for every commander (~0.6s each, several minutes); run it in the background. Later runs use the 21-day cache in `data/edhrec/`.
-- Cards in active decks (`decks/*.txt`) are taken out of the collection; only spare copies count. Pass `--include-deck-cards` only if the user says they're willing to pull from built decks.
+- Cards in active decks (`decks/<name>/deck.txt`) are taken out of the collection; only spare copies count. Pass `--include-deck-cards` only if the user says they're willing to pull from built decks.
 - Commanders whose owned copy came from a Commander precon set are skipped: the user already owns that precon's cards, so the pool is inflated. Pass `--include-precon` only if the user asks for them. Precon detection uses `data/scryfall/set-types.json` from `build_bulk_index.py`.
 - EDHREC is a guide, not a one-to-one list. Each commander gets a theme profile (creature types, keywords, card types and rules-text mechanics carried by its high-synergy cards), and owned cards that fit the profile count even when EDHREC doesn't list them.
 - Only one-to-one card conflicts with active decks matter. A commander whose theme overlaps an existing deck is fine to recommend; don't filter by theme.
@@ -90,7 +90,7 @@ This prints the theme profile, top owned recommendations, owned on-theme cards E
 python3 ./scripts/deck.py <commander_slug>_config.json
 ```
 
-Report the buy total and the most expensive buys from its output. Outputs land in `builds/<commander_slug>/`. Don't copy the `.txt` into `decks/` yourself; that marks the deck as physically built and takes its cards out of the collection. Tell the user to do it (or offer to) once they've assembled the deck.
+Report the buy total and the most expensive buys from its output. Outputs land in `builds/<commander_slug>/`. Don't copy the `.txt` into `decks/<name>/deck.txt` yourself; that marks the deck as physically built and takes its cards out of the collection. Tell the user to do it (or offer to) once they've assembled the deck.
 
 ## Notes
 

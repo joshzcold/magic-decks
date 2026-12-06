@@ -9,9 +9,9 @@ When building or improving a deck we should use the local Scryfall bulk cache to
 Card ownership is tracked in **Mythic Tools**.
 
 - **Collection:** export from Mythic Tools as CSV to `collection/collection.csv` (git ignored). It includes every card owned, including those sleeved in decks.
-- **Active decks:** `decks/*.txt`, one file per deck that is physically built, in `<qty> <name>` or `<qty> <name> (SET) <number>` format.
+- **Active decks:** `decks/<name>/deck.txt`, one folder per deck that is physically built, with the list in `<qty> <name>` or `<qty> <name> (SET) <number>` format.
 
-**Every card in `decks/*.txt` is taken out of the collection.** A card is only free for a new deck or addition when owned copies exceed copies used across all active decks. Apply this everywhere in deck building: when suggesting cards, deciding what to buy, and calling something "owned". When rebuilding an existing active deck, its own `decks/<name>.txt` is excluded so it doesn't conflict with itself.
+**Every card in a `decks/<name>/deck.txt` is taken out of the collection.** A card is only free for a new deck or addition when owned copies exceed copies used across all active decks. Apply this everywhere in deck building: when suggesting cards, deciding what to buy, and calling something "owned". When rebuilding an existing active deck, its own `decks/<name>/deck.txt` is excluded so it doesn't conflict with itself.
 
 ```bash
 python3 ./scripts/collection.py                       # totals, per-deck missing cards, over-committed cards
@@ -21,7 +21,7 @@ python3 ./scripts/collection.py --write-clean tmp/collection_clean.csv  # copy w
 
 `collection.py` warns when an active deck looks entered into the collection twice (an extra blank-purchase-price row for most of its cards), which makes its cards look free. Fix the export in Mythic Tools, or pass `--collection tmp/collection_clean.csv` to `collection.py`, `find_buildable_commanders.py` and `deck.py` until then.
 
-All scripts share this logic through `scripts/collection.py`. The config-to-deck link is by name: `<name>_config.json` ↔ `decks/<name>.txt` (override with `--deck`).
+All scripts share this logic through `scripts/collection.py`. The config-to-deck link is by name: `<name>_config.json` ↔ `decks/<name>/deck.txt` (override with `--deck`).
 
 ## Finding Buildable Commanders
 
@@ -57,6 +57,12 @@ python3 ./scripts/build_bulk_index.py
 ```
 
 Scryfall serves bulk data as gzipped JSONL; the cache keeps only the latest download (pass `--keep-old` to keep previous files). The index includes `type_line`, `color_identity`, `mana_cost`, `keywords`, `commander_legal` and `edhrec_rank` in addition to price and oracle text. To register a bulk file you already downloaded: `python3 ./scripts/update_bulk_cache.py --local /path/to/default-cards.json`.
+
+## Deck Goals
+
+Each active deck folder can have a `goal.md` next to its `deck.txt` describing what the deck is supposed to do: its plan, how it wins, what a card needs to earn a slot, and what to avoid. Read it before suggesting any swap for that deck; every cut and add should be justified against it. If a deck has no `goal.md`, draft one from the list and confirm it with the user before suggesting swaps.
+
+EDHREC is a source of candidates, not a reason. A swap needs a concrete reason tied to the deck's goal and its other cards.
 
 ## Deck Config
 
@@ -97,9 +103,9 @@ Validates the config, then writes `builds/<deckname>/`:
 | `pull.txt` | Owned cards to take from the collection, with set/collector number and container. When rebuilding an active deck, also lists cards to remove and put back |
 | `deck.csv` | Review table: status (owned / buy / partial / in deck / cut), category, cut reason, mana value, price, type, rules text |
 
-Live prices are fetched only for cards to buy; `--no-live-prices` uses bulk index prices. Use `--deck <name>` when the config name doesn't match its `decks/<name>.txt`.
+Live prices are fetched only for cards to buy; `--no-live-prices` uses bulk index prices. Use `--deck <name>` when the config name doesn't match its `decks/<name>/deck.txt`.
 
-Once the deck is physically assembled, import `deck.txt` into Mythic Tools and save the list as `decks/<deckname>.txt` so its cards count as taken. Never put a draft in `decks/`.
+Once the deck is physically assembled, import `deck.txt` into Mythic Tools and save the list as `decks/<deckname>/deck.txt` so its cards count as taken. Never put a draft in `decks/`.
 
 ## Price
 

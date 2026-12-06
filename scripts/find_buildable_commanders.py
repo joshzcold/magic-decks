@@ -534,7 +534,7 @@ def main() -> None:
     parser.add_argument("--commander", help="Show a detailed owned/missing report for one commander")
     parser.add_argument("--top", type=int, default=25, help="Rows to print in the ranking (default 25)")
     parser.add_argument("--output", default="tmp/buildable_commanders.csv", help="Ranking CSV path")
-    parser.add_argument("--include-deck-cards", action="store_true", help="Treat cards in active decks (decks/*.txt) as available")
+    parser.add_argument("--include-deck-cards", action="store_true", help="Treat cards in active decks (decks/*/deck.txt) as available")
     parser.add_argument("--no-edhrec", action="store_true", help="Skip EDHREC and rank by local pool only")
     parser.add_argument("--refresh-edhrec", action="store_true", help="Ignore the EDHREC cache")
     parser.add_argument("--max-age-days", type=int, default=21, help="EDHREC cache lifetime (default 21)")
