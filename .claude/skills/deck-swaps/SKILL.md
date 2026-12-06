@@ -69,6 +69,8 @@ Formatting rules:
 
 After the tables, briefly note anything that changes a deck's shape (spells becoming creatures, color balance shifting), and list open goal questions that held back swaps.
 
+Then write the same swaps to `builds/<name>/swaps.json` and open the visual review with the `deck-view` skill, so the user can see the cards and accept or reject each swap in the browser.
+
 ## 5. Apply only when asked
 
-Don't edit `decks/<name>/deck.txt` until the user has physically made the swaps. To prepare a build, write a config and run `python3 ./scripts/deck.py <name>_config.json` for the pull list.
+Read `builds/<name>/decisions.json` once the user has saved their choices, and rework rejected swaps that carry a note. Don't edit `decks/<name>/deck.txt` until the user has physically made the swaps. To prepare a build, write a config and run `python3 ./scripts/deck.py <name>_config.json` for the pull list.

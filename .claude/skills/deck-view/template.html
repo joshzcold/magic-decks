@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · Deck view</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f4f3ef; --surface-1: #ffffff; --border: #dddbd3;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e6e4dc;
+  --series-now: #f47230; --series-after: #257de0;
+  --good: #008a17; --bad: #c4302b; --accent: #6a4ce2;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2a2a;
+    --series-now: #e76624; --series-after: #338ced;
+    --good: #0aac23; --bad: #eb6263; --accent: #9887ef;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; }
+nav.tabs { display: flex; gap: 2px; padding: 8px 24px 0; background: var(--surface-0); border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav.tabs a { padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; color: var(--text-secondary); text-decoration: none; white-space: nowrap; font-size: 14px; }
+nav.tabs a:hover { color: var(--text-primary); background: var(--surface-1); }
+nav.tabs a.active { background: var(--surface-1); border-color: var(--border); color: var(--text-primary); font-weight: 600; margin-bottom: -1px; }
+nav.tabs .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--series-after); margin-left: 6px; vertical-align: 2px; }
+header { display: flex; gap: 20px; align-items: flex-start; padding: 24px 32px; background: var(--surface-1); border-bottom: 1px solid var(--border); }
+header img { width: 160px; border-radius: 8px; }
+header .commanders { display: flex; gap: 8px; }
+header h1 { margin: 0 0 6px; font-size: 26px; }
+.goal { color: var(--text-secondary); max-width: 760px; margin: 0; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 10px 32px; background: var(--surface-1); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.bar .counts span { margin-right: 14px; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+button.primary { background: var(--series-after); border-color: var(--series-after); color: #fff; }
+button.on-accept { background: var(--good); border-color: var(--good); color: #fff; }
+button.on-reject { background: var(--bad); border-color: var(--bad); color: #fff; }
+main { padding: 8px 32px 48px; max-width: 1400px; }
+h2 { margin: 32px 0 6px; font-size: 20px; }
+h3 { margin: 18px 0 8px; font-size: 16px; color: var(--text-secondary); font-weight: 600; }
+.hint { color: var(--text-secondary); margin: 0 0 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 24px; font-weight: 650; }
+.tile .status { font-size: 13px; }
+.ok { color: var(--good); } .short { color: var(--bad); }
+.swaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 14px; }
+.swap { background: var(--surface-1); border: 2px solid var(--border); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 150px 24px 150px 1fr; gap: 10px; align-items: start; }
+.swap.accepted { border-color: var(--good); }
+.swap.rejected { opacity: .55; }
+.swap .arrow { align-self: center; font-size: 22px; color: var(--text-secondary); text-align: center; }
+.swap .side .name { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.swap .side .meta { font-size: 12px; color: var(--text-secondary); }
+.swap .reason { font-size: 14px; }
+.swap .optional { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+.swap .actions { display: flex; gap: 8px; margin-top: 10px; }
+.swap textarea { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); resize: vertical; min-height: 34px; }
+.card { position: relative; width: 100%; aspect-ratio: 488 / 680; border-radius: 4.75% / 3.5%; overflow: hidden; background: var(--grid); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; padding: 0; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .tag { position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; }
+.card .tag.new { background: var(--good); } .card .tag.cut { background: var(--bad); }
+.card.is-cut img { filter: grayscale(1) brightness(.7); }
+.card .qty { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,.75); color: #fff; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+.empty { border: 2px dashed var(--border); background: transparent; color: var(--text-secondary); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+.chart { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.chart h3 { margin: 0 0 4px; color: var(--text-primary); }
+.chart .sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+svg text { fill: var(--text-secondary); font-size: 12px; }
+svg .grid { stroke: var(--grid); }
+svg .min { stroke: var(--text-primary); stroke-width: 2; stroke-dasharray: 4 3; }
+details { margin-top: 8px; font-size: 13px; }
+details table { border-collapse: collapse; margin-top: 6px; }
+details td, details th { padding: 2px 10px 2px 0; text-align: left; }
+.plan { display: flex; gap: 6px; align-items: stretch; overflow-x: auto; padding-bottom: 8px; }
+.step { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 230px; flex: 1; }
+.step h3 { margin: 0; color: var(--text-primary); }
+.step .note { font-size: 13px; color: var(--text-secondary); margin: 2px 0 8px; }
+.step .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.flow { align-self: center; font-size: 26px; color: var(--text-secondary); }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.grid-cards .card, .thumbs .card { cursor: zoom-in; }
+#tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.18); display: none; max-width: 260px; }
+#zoom { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 30; cursor: zoom-out; }
+#zoom img { max-height: 88vh; border-radius: 16px; }
+.toast { color: var(--text-secondary); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <nav class="tabs" id="tabs" aria-label="Decks"></nav>
+  <header id="head"></header>
+  <div class="bar">
+    <div class="counts" id="counts"></div>
+    <button class="primary" id="save">Save choices</button>
+    <button id="copy">Copy as JSON</button>
+    <span class="toast" id="toast"></span>
+  </div>
+  <main>
+    <h2>Deck health</h2>
+    <p class="hint">"After" applies accepted swaps, plus undecided swaps that aren't marked optional. Rejecting a swap updates every number and chart.</p>
+    <div class="tiles" id="tiles"></div>
+    <section id="swap-section">
+      <h2>Proposed swaps</h2>
+      <p class="hint">Accept or reject each swap, add a note if you want something changed, then click <b>Save choices</b>.</p>
+      <div id="swaps"></div>
+    </section>
+    <h2>Charts</h2>
+    <div class="charts" id="charts"></div>
+    <section id="plan-section">
+      <h2>Game plan</h2>
+      <p class="hint">How the deck wins, from goal.md, with the cards that serve each step after the swaps.</p>
+      <div class="plan" id="plan"></div>
+    </section>
+    <h2>Deck after swaps</h2>
+    <div id="deck"></div>
+  </main>
+  <div id="tip"></div>
+  <div id="zoom"><img alt=""></div>
+</div>
+<script>
+const D = __DATA__;
+const C = D.cards;
+const decisions = {};
+D.swaps.forEach((s, i) => { s.id = s.id || String(i + 1); decisions[s.id] = Object.assign({status: "pending", note: ""}, D.decisions[s.id] || {}); });
+const saved = JSON.parse(localStorage.getItem("deckview:" + D.deck) || "{}");
+for (const id in saved) if (decisions[id] && decisions[id].status === "pending" && !D.decisions[id]) decisions[id] = saved[id];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const money = p => p > 1 ? ` ($${p.toFixed(2)})` : "";
+const CAT_ORDER = ["land", "wrath", "interaction", "ramp", "draw"];
+const CAT_LABEL = {land: "Lands", wrath: "Wraths", interaction: "Interaction", ramp: "Ramp", draw: "Card draw", other: "Other"};
+const STAT_KEYS = [["lands", "Lands"], ["ramp", "Ramp"], ["draw", "Card draw"], ["interaction", "Interaction"], ["wrath", "Wraths"]];
+
+function applied(s) { const d = decisions[s.id].status; return d === "accepted" || (d === "pending" && !s.optional); }
+function afterList() {
+  const list = Object.assign({}, D.list);
+  D.swaps.filter(applied).forEach(s => {
+    if (s.cut_key) { list[s.cut_key] = (list[s.cut_key] || 0) - 1; if (list[s.cut_key] <= 0) delete list[s.cut_key]; }
+    if (s.add_key) list[s.add_key] = (list[s.add_key] || 0) + 1;
+  });
+  return list;
+}
+function stats(list) {
+  const s = {total: 0, lands: 0, ramp: 0, draw: 0, interaction: 0, wrath: 0, curve: Array(8).fill(0), mv: 0, spells: 0,
+             sources: {W: 0, U: 0, B: 0, R: 0, G: 0}, pips: {W: 0, U: 0, B: 0, R: 0, G: 0}};
+  for (const [k, q] of Object.entries(list)) {
+    const c = C[k] || {cats: [], cmc: 0, pips: {}, produces: []};
+    s.total += q;
+    if (c.cats.includes("land")) { s.lands += q; c.produces.forEach(x => s.sources[x] += q); continue; }
+    ["ramp", "draw", "interaction", "wrath"].forEach(cat => { if (c.cats.includes(cat)) s[cat] += q; });
+    s.curve[Math.min(7, Math.floor(c.cmc))] += q; s.mv += c.cmc * q; s.spells += q;
+    for (const x in c.pips) s.pips[x] += c.pips[x] * q;
+  }
+  s.avg = s.spells ? s.mv / s.spells : 0;
+  return s;
+}
+
+function cardHTML(k, opts = {}) {
+  const c = C[k];
+  if (!k || !c) return `<div class="card empty">${esc(opts.empty || "—")}</div>`;
+  const tag = opts.tag ? `<span class="tag ${opts.tag}">${opts.tag === "new" ? "NEW" : "CUT"}</span>` : "";
+  const qty = opts.qty > 1 ? `<span class="qty">×${opts.qty}</span>` : "";
+  const tip = esc(`${c.name}${c.type ? " — " + c.type : ""}`);
+  const body = c.img ? `<img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}">` : esc(c.name);
+  return `<div class="card ${opts.tag === "cut" ? "is-cut" : ""}" data-tip="${tip}" data-img="${esc(c.img || "")}">${body}${tag}${qty}</div>`;
+}
+function side(k, label) {
+  const c = C[k];
+  if (!c) return `<div class="side">${cardHTML(null, {empty: label})}</div>`;
+  const owned = D.list[k] ? "in this deck" : c.free > 0 ? `${c.free} free` : "⚠ no free copy";
+  return `<div class="side">${cardHTML(k)}<div class="name">${esc(c.name)}${money(c.price || 0)}</div>
+    <div class="meta">${esc(c.rarity || "")} · ${esc(c.colors || "")} · ${owned}</div></div>`;
+}
+
+function renderTabs() {
+  const served = location.protocol.startsWith("http");
+  $("tabs").innerHTML = D.tabs.map(t => `<a href="${served ? `/${t.deck}/` : `../${t.deck}/view.html`}" class="${t.deck === D.deck ? "active" : ""}"
+    ${t.swaps ? 'title="Has proposed swaps"' : ""}>${esc(t.label)}${t.swaps ? '<span class="dot"></span>' : ""}</a>`).join("");
+  const active = $("tabs").querySelector(".active");
+  if (active) active.scrollIntoView({inline: "center", block: "nearest"});
+}
+function renderHead() {
+  const imgs = D.commanders.map(k => C[k]).filter(c => c && c.img).map(c => `<img src="${esc(c.img)}" alt="${esc(c.name)}">`).join("");
+  $("head").innerHTML = `<div class="commanders">${imgs}</div><div><h1>${esc(D.title)}</h1><p class="goal">${esc(D.goal)}</p></div>`;
+}
+function renderCounts() {
+  const n = {accepted: 0, rejected: 0, pending: 0};
+  Object.values(decisions).forEach(d => n[d.status]++);
+  $("counts").innerHTML = D.swaps.length
+    ? `<span class="ok">✓ ${n.accepted} accepted</span><span class="short">✕ ${n.rejected} rejected</span><span>… ${n.pending} undecided</span>`
+    : `<span>No proposed swaps</span>`;
+}
+function renderTiles(now, after) {
+  const tile = (label, a, b, min, st = "") => {
+    if (min != null) st = b >= min ? `<div class="status ok">✓ meets ${min}</div>` : `<div class="status short">⚠ ${min - b} below ${min}</div>`;
+    return `<div class="tile"><div class="label">${label}</div><div class="value">${a === b ? b : `${a} → ${b}`}</div>${st}</div>`;
+  };
+  let html = tile("Cards", now.total, after.total, null,
+    after.total === 100 ? '<div class="status ok">✓ legal</div>' : `<div class="status short">⚠ ${after.total} of 100</div>`);
+  STAT_KEYS.forEach(([k, l]) => html += tile(l, now[k], after[k], D.minimums[k]));
+  html += tile("Average mana value", now.avg.toFixed(2), after.avg.toFixed(2), null);
+  $("tiles").innerHTML = html;
+}
+function renderSwaps() {
+  if (!D.swaps.length) { $("swap-section").style.display = "none"; return; }
+  const rounds = [...new Set(D.swaps.map(s => s.round || "Swaps"))];
+  $("swaps").innerHTML = rounds.map(r => `<h3>${esc(r)}</h3><div class="swaps">${D.swaps.filter(s => (s.round || "Swaps") === r).map(s => {
+    const d = decisions[s.id];
+    return `<div class="swap ${d.status}" data-id="${s.id}">
+      ${side(s.cut_key, "Empty slot")}<div class="arrow">→</div>${side(s.add_key, "Nothing")}
+      <div>${s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>
+        <div class="actions"><button data-act="accepted" class="${d.status === "accepted" ? "on-accept" : ""}">✓ Accept</button>
+        <button data-act="rejected" class="${d.status === "rejected" ? "on-reject" : ""}">✕ Reject</button></div>
+        <textarea placeholder="Note (e.g. try a different land)">${esc(d.note)}</textarea></div></div>`;
+  }).join("")}</div>`).join("");
+}
+
+function groupedBars({title, sub, cats, now, after, mins, height = 210}) {
+  const W = 520, H = height, L = 34, B = 26, T = 10, plotW = W - L - 8, plotH = H - B - T;
+  const max = Math.max(1, ...now, ...after, ...(mins || []).filter(x => x != null)) * 1.1;
+  const y = v => T + plotH - (v / max) * plotH;
+  const band = plotW / cats.length, bw = Math.min(22, band / 3);
+  let g = "";
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const v = Math.round(max / ticks * i);
+    g += `<line class="grid" x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  cats.forEach((c, i) => {
+    const x0 = L + band * i + band / 2;
+    [[now[i], "var(--series-now)", -bw - 1, "Now"], [after[i], "var(--series-after)", 1, "After"]].forEach(([v, col, dx, lab]) => {
+      const top = y(v), h = T + plotH - top;
+      const r = Math.min(4, h);
+      const path = h > 0 ? `M${x0 + dx},${T + plotH} V${top + r} q0,-${r} ${r},-${r} h${bw - 2 * r} q${r},0 ${r},${r} V${T + plotH} Z` : "";
+      g += `<path d="${path}" fill="${col}"/><rect x="${x0 + dx - 2}" y="${T}" width="${bw + 4}" height="${plotH}" fill="transparent" data-tip="${esc(c)} · ${lab}: ${v}${mins && mins[i] != null ? ` (minimum ${mins[i]})` : ""}"/>`;
+    });
+    if (mins && mins[i] != null) g += `<line class="min" x1="${x0 - bw - 6}" x2="${x0 + bw + 6}" y1="${y(mins[i])}" y2="${y(mins[i])}"/>`;
+    g += `<text x="${x0}" y="${H - 8}" text-anchor="middle">${esc(c)}</text>`;
+  });
+  const rows = cats.map((c, i) => `<tr><td>${esc(c)}</td><td>${now[i]}</td><td>${after[i]}</td>${mins ? `<td>${mins[i] ?? ""}</td>` : ""}</tr>`).join("");
+  return `<div class="chart"><h3>${title}</h3><div class="sub">${sub}</div>
+    <div class="legend"><span><i style="background:var(--series-now)"></i>Now</span><span><i style="background:var(--series-after)"></i>After</span>${mins ? '<span>┄ minimum</span>' : ""}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(title)}">${g}</svg>
+    <details><summary>Table</summary><table><tr><th></th><th>Now</th><th>After</th>${mins ? "<th>Minimum</th>" : ""}</tr>${rows}</table></details></div>`;
+}
+function renderCharts(now, after) {
+  const colors = [..."WUBRG"].filter(x => now.pips[x] + after.pips[x] + now.sources[x] + after.sources[x] > 0);
+  const word = {W: "⚪ White", U: "🔵 Blue", B: "⚫ Black", R: "🔴 Red", G: "🟢 Green"};
+  $("charts").innerHTML =
+    groupedBars({title: "Categories against the minimums", sub: "Counts come from rules-text patterns, so edicts and protection can be undercounted.",
+      cats: STAT_KEYS.map(x => x[1]), now: STAT_KEYS.map(x => now[x[0]]), after: STAT_KEYS.map(x => after[x[0]]), mins: STAT_KEYS.map(x => D.minimums[x[0]])}) +
+    groupedBars({title: "Mana curve", sub: `Nonland cards by mana value. Average ${now.avg.toFixed(2)} now, ${after.avg.toFixed(2)} after.`,
+      cats: ["0", "1", "2", "3", "4", "5", "6", "7+"], now: now.curve, after: after.curve}) +
+    groupedBars({title: "Colored mana sources", sub: "Lands that can make each color. Colored symbols in spell costs, after swaps: " +
+      colors.map(x => `${word[x]} ${after.pips[x]}`).join(", ") + ".",
+      cats: colors.map(x => word[x]), now: colors.map(x => now.sources[x]), after: colors.map(x => after.sources[x])});
+}
+function groupOf(k) {
+  const step = D.plan.find(p => p.keys.includes(k));
+  if (step) return step.name;
+  const c = C[k] || {cats: []};
+  return CAT_LABEL[CAT_ORDER.find(x => c.cats.includes(x)) || "other"];
+}
+function renderPlan(after) {
+  if (!D.plan.length) { $("plan-section").style.display = "none"; return; }
+  const added = new Set(D.swaps.filter(applied).map(s => s.add_key));
+  const cut = new Set(D.swaps.filter(applied).map(s => s.cut_key).filter(k => !after[k]));
+  $("plan").innerHTML = D.plan.map((p, i) => {
+    const keys = p.keys.filter(k => after[k] || cut.has(k) || D.list[k]);
+    const thumbs = keys.map(k => cardHTML(k, {tag: !after[k] ? "cut" : added.has(k) && !D.list[k] ? "new" : ""})).join("");
+    return `${i ? '<div class="flow">→</div>' : ""}<div class="step"><h3>${esc(p.name)}</h3><div class="note">${esc(p.note || "")}</div><div class="thumbs">${thumbs}</div></div>`;
+  }).join("");
+}
+function renderDeck(after) {
+  const added = new Set(D.swaps.filter(applied).map(s => s.add_key));
+  const cut = D.swaps.filter(applied).map(s => s.cut_key).filter(k => k && !after[k]);
+  const order = [...D.plan.map(p => p.name), "Ramp", "Card draw", "Interaction", "Wraths", "Other", "Lands"];
+  const groups = {};
+  Object.keys(after).forEach(k => (groups[groupOf(k)] ||= []).push(k));
+  const sortKeys = ks => ks.sort((a, b) => (C[a]?.cmc || 0) - (C[b]?.cmc || 0) || (C[a]?.name || a).localeCompare(C[b]?.name || b));
+  let html = order.filter(g => groups[g]).map(g => {
+    const n = groups[g].reduce((t, k) => t + after[k], 0);
+    return `<h3>${esc(g)} (${n})</h3><div class="grid-cards">${sortKeys(groups[g]).map(k => cardHTML(k, {qty: after[k], tag: added.has(k) && !D.list[k] ? "new" : ""})).join("")}</div>`;
+  }).join("");
+  if (cut.length) html += `<h3>Cut (${cut.length})</h3><div class="grid-cards">${cut.map(k => cardHTML(k, {tag: "cut"})).join("")}</div>`;
+  $("deck").innerHTML = html;
+}
+
+function render() {
+  const after = afterList(), now = stats(D.list), aft = stats(after);
+  renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderDeck(after);
+}
+function payload() { return {deck: D.deck, swaps: decisions, swap_list: D.swaps.map(s => ({id: s.id, cut: s.cut || null, add: s.add || null, ...decisions[s.id]}))}; }
+function remember() { localStorage.setItem("deckview:" + D.deck, JSON.stringify(decisions)); }
+
+$("swaps").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const id = b.closest(".swap").dataset.id, d = decisions[id];
+  d.status = d.status === b.dataset.act ? "pending" : b.dataset.act;
+  remember(); render();
+});
+$("swaps").addEventListener("input", e => {
+  if (e.target.tagName !== "TEXTAREA") return;
+  decisions[e.target.closest(".swap").dataset.id].note = e.target.value; remember();
+});
+$("save").addEventListener("click", async () => {
+  const body = JSON.stringify(payload(), null, 2);
+  if (location.protocol.startsWith("http")) {
+    try {
+      const r = await fetch("decisions", {method: "POST", headers: {"Content-Type": "application/json"}, body});
+      if (r.ok) { $("toast").textContent = `Saved to builds/${D.deck}/decisions.json. Tell Claude you're done.`; return; }
+    } catch (err) {}
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], {type: "application/json"}));
+  a.download = "decisions.json"; a.click();
+  $("toast").textContent = `Downloaded decisions.json. Move it to builds/${D.deck}/ or paste it to Claude.`;
+});
+$("copy").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(JSON.stringify(payload(), null, 2));
+  $("toast").textContent = "Copied. Paste it to Claude.";
+});
+const tip = $("tip");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (!t) { tip.style.display = "none"; return; } tip.textContent = t.dataset.tip; tip.style.display = "block"; });
+document.addEventListener("mousemove", e => { tip.style.left = Math.min(innerWidth - 270, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+document.addEventListener("click", e => {
+  const c = e.target.closest(".card[data-img]");
+  if (c && c.dataset.img && !e.target.closest(".swap .actions")) { $("zoom").querySelector("img").src = c.dataset.img.replace("/normal/", "/large/"); $("zoom").style.display = "flex"; }
+});
+$("zoom").addEventListener("click", () => $("zoom").style.display = "none");
+if (!D.swaps.length) { $("save").hidden = true; $("copy").hidden = true; }
+renderTabs(); renderHead(); render();
+</script>
+</body>
+</html>

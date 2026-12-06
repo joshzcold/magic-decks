@@ -183,7 +183,7 @@ For a 2 color commander I like to go 13 basic + 13 basic + 13 non-basic
 
 When finding replaces for cards that are in-effective always provide a table of cards that are being cut and for what reason. Display the replacement cards next to the cut card and include a reason for why we need the new card.
 
-Use the `deck-swaps` skill for this: it covers finding candidates against `goal.md` and the table format (type, rarity, color spelled out, reason).
+Use the `deck-swaps` skill for this: it covers finding candidates against `goal.md` and the table format (type, rarity, color spelled out, reason). To score or compare decks, use the `deck-score` skill. To see a deck with card images and charts, or review swaps by clicking accept or reject, use the `deck-view` skill.
 
 ## Config Bootstrap Script
 
