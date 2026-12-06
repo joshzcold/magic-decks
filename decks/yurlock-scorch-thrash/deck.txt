@@ -73,5 +73,5 @@
 3 Mountain *F*
 1 Savage Lands
 1 Smoldering Marsh
-2 Swamp
+3 Swamp
 4 Swamp *F*
