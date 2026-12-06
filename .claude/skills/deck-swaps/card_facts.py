@@ -16,7 +16,7 @@ sys.path.insert(0, "scripts")
 from collection import card_key, load_collection, load_deck, set_collection_path  # noqa: E402
 
 INDEX_PATH = Path("data/scryfall/default-cards-index.json")
-COLOR_WORDS = {"W": "White", "U": "Blue", "B": "Black", "R": "Red", "G": "Green"}
+COLOR_WORDS = {"W": "⚪ White", "U": "🔵 Blue", "B": "⚫ Black", "R": "🔴 Red", "G": "🟢 Green"}
 RARITY_ORDER = ["common", "uncommon", "rare", "mythic", "special", "bonus"]
 
 
@@ -30,7 +30,7 @@ def card_type(type_line: str) -> str:
 
 
 def colors(identity: list[str]) -> str:
-    return "/".join(COLOR_WORDS[c] for c in "WUBRG" if c in identity) or "Colorless"
+    return " ".join(COLOR_WORDS[c] for c in "WUBRG" if c in identity) or "◇ Colorless"
 
 
 def owned_rarities(path: Path) -> dict[str, set[str]]:

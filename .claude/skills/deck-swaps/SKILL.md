@@ -54,12 +54,12 @@ One table per deck, headed by the deck's short name and goal:
 ### Gisa (Zombie sacrifice)
 | Cut | Type | Rarity | Color | Add | Type | Rarity | Color | Reason |
 |---|---|---|---|---|---|---|---|---|
-| Marchesa's Decree | Enchantment | Uncommon | Black | Liliana, Dreadhorde General ($12) | Legendary Planeswalker | Mythic | Black | Defensive card out. Liliana draws when your creatures die and makes Zombies |
-| Swamp | Basic Land | Common | Black | Phyrexian Tower ($32) | Legendary Land | Mythic | Black | A sacrifice outlet that also makes two black mana |
+| Marchesa's Decree | Enchantment | Uncommon | ⚫ Black | Liliana, Dreadhorde General ($12) | Legendary Planeswalker | Mythic | ⚫ Black | Defensive card out. Liliana draws when your creatures die and makes Zombies |
+| Swamp | Basic Land | Common | ⚫ Black | Phyrexian Tower ($32) | Legendary Land | Mythic | ⚫ Black | A sacrifice outlet that also makes two black mana |
 ```
 
 Formatting rules:
-- **Colors are words:** White, Blue, Black, Red, Green, Colorless, joined with a slash for multicolor (White/Blue). Never W/U/B/R/G letters.
+- **Colors are an emoji plus the word:** ⚪ White, 🔵 Blue, ⚫ Black, 🔴 Red, 🟢 Green, ◇ Colorless. Multicolor lists each one separated by a space (⚪ White 🔵 Blue). Never W/U/B/R/G letters.
 - **Rarity is a word:** Common, Uncommon, Rare, Mythic. Unowned cards use Scryfall's rarity.
 - **Type** is the front-face type line without subtypes, adding (Equipment), (Aura) or (Dragon) when it matters. Basic lands are "Basic Land".
 - Put the price after the card name when it's over $1.
