@@ -26,8 +26,9 @@ Write `builds/<deck>/swaps.json` (drafts live in `builds/`, never in `decks/`). 
 }
 ```
 
-- **plan:** the steps of "How It Wins" in `goal.md`, in order, with the deck's cards and the proposed adds that serve each step. They become the plan diagram and the first groups of the deck grid. Cards not in a step are grouped by category.
-- **swaps:** the `deck-swaps` table, one entry per row. Leave `cut` out for an empty slot and `add` out for a forced cut. Undecided swaps count as applied unless `optional` is true.
+- **plan** (optional): the steps of "How It Wins" with the cards that serve each one. They become the plan diagram and the first groups of the deck grid. Leave it out and the steps come from the numbered "How It Wins" list in `goal.md`, with every card that step names (full name, or the part before the comma). Write it by hand only when the goal's lists are too thin. Cards not in a step are grouped by category.
+- **swaps:** the `deck-swaps` table, one entry per row. Leave `cut` out for an empty slot and `add` out for a forced cut. `step` puts the add into that plan step (use the step's bold name from `goal.md`). Undecided swaps count as applied unless `optional` is true; mark stand-ins for unowned cards optional.
+- **title** and **commander** (optional): default to the `goal.md` heading and the commander cards it names.
 - **categories:** hand corrections where the rules-text patterns are wrong (X-damage wipes, edicts, pingers counted as wraths). Check the Wraths and Interaction numbers against the list before writing this.
 
 `swaps.json` is optional: without it the page shows the deck, charts and grid only.

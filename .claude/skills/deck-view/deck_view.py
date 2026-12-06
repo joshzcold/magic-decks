@@ -88,6 +88,27 @@ def goal_plan(path: Path) -> str:
     return match.group(1).strip().split("\n\n")[0] if match else ""
 
 
+def goal_steps(path: Path, names: dict[str, str]) -> list[dict]:
+    """Plan steps from the numbered "How It Wins" list in goal.md, with the deck's cards each step names."""
+    if not path.exists():
+        return []
+    section = re.search(r"## How It Wins\s+(.+?)(\n## |\Z)", path.read_text(encoding="utf-8"), re.S)
+    if not section:
+        return []
+    patterns = []
+    for key, name in names.items():
+        full = name.split(" // ")[0]
+        forms = {full} | ({full.split(",")[0]} if "," in full and len(full.split(",")[0]) > 3 else set())
+        patterns.append((key, re.compile("|".join(rf"(?<!\w){re.escape(f)}(?!\w)" for f in sorted(forms, key=len, reverse=True)))))
+    steps = []
+    for item in re.findall(r"^\d+\.\s+(.+)$", section.group(1), re.M):
+        bold = re.match(r"\*\*(.+?)\*\*:?\s*(.*)", item)
+        title, rest = (bold.group(1).rstrip(":"), bold.group(2)) if bold else (item.split(":")[0], item)
+        note = rest.split(":")[0].strip() if ":" in rest and len(rest.split(":")[0]) < 90 else ""
+        steps.append({"name": title, "note": note, "keys": [k for k, pat in patterns if pat.search(item)]})
+    return steps
+
+
 def deck_title(deck: str) -> str:
     goal = Path("decks") / deck / "goal.md"
     if goal.exists():
@@ -152,8 +173,16 @@ def build(deck: str, collection: str | None) -> Path:
     for swap in proposal.get("swaps", []):
         swap["cut_key"] = card_key(swap["cut"]) if swap.get("cut") else None
         swap["add_key"] = card_key(swap["add"]) if swap.get("add") else None
-    for step in proposal.get("plan", []):
-        step["keys"] = [card_key(n) for n in step.get("cards", [])]
+    plan = proposal.get("plan")
+    if plan:
+        for step in plan:
+            step["keys"] = [card_key(n) for n in step.get("cards", [])]
+    else:
+        plan = goal_steps(Path("decks") / deck / "goal.md", {k: cards[k]["name"] for k in cards})
+    for swap in proposal.get("swaps", []):
+        step = next((s for s in plan if s["name"] == swap.get("step")), None)
+        if step and swap["add_key"] and swap["add_key"] not in step["keys"]:
+            step["keys"].append(swap["add_key"])
 
     data = {
         "deck": deck,
@@ -161,7 +190,7 @@ def build(deck: str, collection: str | None) -> Path:
         "commanders": commanders,
         "tabs": tabs(),
         "goal": goal_plan(Path("decks") / deck / "goal.md"),
-        "plan": proposal.get("plan", []),
+        "plan": plan,
         "swaps": proposal.get("swaps", []),
         "cards": cards,
         "list": dict(cards_in_deck),
