@@ -17,6 +17,11 @@ Azorius go-wide tokens with Waterbend. Make a wide board of tokens, then use Kat
 - Makes tokens, rewards tokens, or turns the wide board into damage or cards.
 - Creatures that tap for value are fine, since Waterbend can tap them anyway.
 
+## Keep
+
+- Darien, King of Kjeldor: a big threat, fine next to the pillow fort.
+- Venser's Journal: with this much card draw, a full hand gains a lot of life.
+
 ## Avoid
 
 - Single big creatures that don't make tokens.

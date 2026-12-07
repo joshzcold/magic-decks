@@ -17,6 +17,12 @@ Golgari deathtouch attrition. Whenever another deathtouch creature we control di
 - Creatures should have deathtouch, give it, or turn deathtouch damage into value.
 - Sacrifice outlets and recursion help turn our deathtouchers into repeated edicts.
 
+## Keep
+
+- Pristine Talisman and the lifegain cards: a favorite at the table, and they feed Blight-Priest, South Wind Avatar and Enduring Tenacity.
+- Contagion Clasp: proliferates poison counters.
+- Revive the Shire and other graveyard returns.
+
 ## Avoid
 
 - Big non-deathtouch creatures that don't interact with the engine.

@@ -17,6 +17,10 @@ Gruul big-creature ramp. Ramp hard, then chain huge creatures: Alena taps for {R
 - A 6-drop needs to do something on entry or hit hard the turn it arrives (haste, trample, ETB value).
 - Cheap cards should be ramp, card draw tied to big creatures, or protection (Heroic Intervention).
 
+## Keep
+
+- Combustible Gearhulk and Cleanup Crew are worth buying: Gearhulk's draw-or-damage is strong, and Crew answers enchantments.
+
 ## Avoid
 
 - Small creatures that don't ramp or draw.

@@ -18,6 +18,10 @@ Mono-blue spellslinger control. Eluge turns lands into Islands with flood counte
 - Creatures should create value from spells or protect the plan; plain beaters don't make it.
 - Lands: basic Islands are strong because Eluge counts Islands. A nonbasic needs a real job.
 
+## Keep
+
+- Abstract Performance: fun, and fun is part of this deck's goal.
+
 ## Avoid
 
 - Sorcery-speed threats that need the board to work.

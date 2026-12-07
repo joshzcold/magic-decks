@@ -18,8 +18,13 @@ Abzan defenders and toughness-matters. Felothar makes creatures deal combat dama
 - A big-toughness body alone isn't enough at 4+ mana. It needs to change combat or draw cards.
 - Wraths should hit high-power creatures and leave walls standing.
 
+## Keep
+
+- Flumph: the shared draw buys political goodwill.
+- Troubling Tribbles: a fun go-wide win as the copies multiply.
+- Sidar Kondo of Jamuraa: makes most of our board unblockable and usually finishes the game.
+- Baldin, Century Herdmaster and Stoneskin: Baldin turns a full hand into toughness damage.
+
 ## Avoid
 
 - High-power, low-toughness creatures.
-- Cards that give opponents cards or value (Flumph).
-- Creatures that can't block (Troubling Tribbles).
