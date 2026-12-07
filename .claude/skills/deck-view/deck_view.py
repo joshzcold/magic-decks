@@ -1,7 +1,7 @@
 """Write builds/<deck>/view.html: card images, swap review with accept/reject, and before/after charts.
 
-Usage: python3 .claude/skills/deck-view/deck_view.py [<deck>] [--collection PATH] [--serve] [--port 8765] [--open]
-Reads decks/<deck>/deck.txt, decks/<deck>/goal.md and builds/<deck>/swaps.json (optional).
+Usage: python3 .claude/skills/deck-view/deck_view.py [<deck>] [--collection PATH] [--serve] [--port 8765] [--host 127.0.0.1] [--open]
+Reads decks/<deck>/deck.txt and goal.md (or builds/<deck>/ for a draft from deck.py) and builds/<deck>/swaps.json (optional).
 Every active deck gets a tab. Without a deck name, every deck's page is written.
 With --serve the page saves choices to builds/<deck>/decisions.json; read that file back after the user clicks Save.
 """
@@ -110,8 +110,14 @@ def goal_steps(path: Path, names: dict[str, str]) -> list[dict]:
     return steps
 
 
+def deck_dir(deck: str) -> Path:
+    """decks/<deck> for a built deck, else builds/<deck> for a draft from deck.py that has a goal.md."""
+    built = Path("decks") / deck
+    return built if (built / "deck.txt").exists() else Path("builds") / deck
+
+
 def deck_title(deck: str) -> str:
-    goal = Path("decks") / deck / "goal.md"
+    goal = deck_dir(deck) / "goal.md"
     if goal.exists():
         first = goal.read_text(encoding="utf-8").splitlines()[0]
         return first.lstrip("# ").removesuffix(": Goal").strip()
@@ -136,6 +142,10 @@ def tabs() -> list[dict]:
         deck = path.parent.name
         title = deck_title(deck)
         result.append({"deck": deck, "label": title.split(",")[0], "open": open_swaps(deck)})
+    for path in sorted(Path("builds").glob("*/goal.md")):
+        deck = path.parent.name
+        if (path.parent / "deck.txt").exists() and not (Path("decks") / deck / "deck.txt").exists():
+            result.append({"deck": deck, "label": deck_title(deck).split(",")[0] + " (draft)", "open": open_swaps(deck)})
     return sorted(result, key=lambda t: t["label"].lower())
 
 
@@ -158,7 +168,7 @@ def build(deck: str, collection: str | None) -> Path:
     col = load_collection()
     index = load_index()
     free = col.free()
-    deck_path = Path("decks") / deck / "deck.txt"
+    deck_path = deck_dir(deck) / "deck.txt"
     if not deck_path.exists():
         raise SystemExit(f"{deck_path} not found")
     out_dir = Path("builds") / deck
@@ -192,7 +202,7 @@ def build(deck: str, collection: str | None) -> Path:
         for step in plan:
             step["keys"] = [card_key(n) for n in step.get("cards", [])]
     else:
-        plan = goal_steps(Path("decks") / deck / "goal.md", {k: cards[k]["name"] for k in cards})
+        plan = goal_steps(deck_dir(deck) / "goal.md", {k: cards[k]["name"] for k in cards})
     for swap in proposal.get("swaps", []):
         step = next((s for s in plan if s["name"] == swap.get("step")), None)
         if step and swap["add_key"] and swap["add_key"] not in step["keys"]:
@@ -200,10 +210,11 @@ def build(deck: str, collection: str | None) -> Path:
 
     data = {
         "deck": deck,
+        "draft": deck_dir(deck).parts[0] == "builds",
         "title": title,
         "commanders": commanders,
         "tabs": tabs(),
-        "goal": goal_plan(Path("decks") / deck / "goal.md"),
+        "goal": goal_plan(deck_dir(deck) / "goal.md"),
         "plan": plan,
         "swaps": proposal.get("swaps", []),
         "cards": cards,
@@ -233,7 +244,7 @@ def fresh_module():
     return _fresh
 
 
-def serve(deck: str, port: int, collection: str | None, open_browser: bool) -> None:
+def serve(deck: str, port: int, collection: str | None, open_browser: bool, host: str = "127.0.0.1") -> None:
     decks = {t["deck"] for t in tabs()}
 
     class Handler(BaseHTTPRequestHandler):
@@ -276,8 +287,8 @@ def serve(deck: str, port: int, collection: str | None, open_browser: bool) -> N
         def log_message(self, *args) -> None:
             pass
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    url = f"http://127.0.0.1:{port}/{deck}/"
+    server = ThreadingHTTPServer((host, port), Handler)
+    url = f"http://{'127.0.0.1' if host in ('127.0.0.1', '0.0.0.0') else host}:{port}/{deck}/"
     print(f"Open {url} ; choices save to builds/<deck>/decisions.json", flush=True)
     if open_browser:
         webbrowser.open(url)
@@ -290,12 +301,13 @@ def main() -> None:
     parser.add_argument("--collection", help="Collection CSV, e.g. tmp/collection_clean.csv")
     parser.add_argument("--serve", action="store_true", help="Serve the pages locally so Save writes decisions.json")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--host", default="127.0.0.1", help="Address to bind; 0.0.0.0 serves the page to other devices on the network")
     parser.add_argument("--open", action="store_true", help="Open the page in the default browser")
     args = parser.parse_args()
     all_tabs = tabs()
     first = args.deck or next((t["deck"] for t in all_tabs if t["open"]["pending"]), all_tabs[0]["deck"])
     if args.serve:
-        serve(first, args.port, args.collection, args.open)
+        serve(first, args.port, args.collection, args.open, args.host)
         return
     for name in [args.deck] if args.deck else [t["deck"] for t in all_tabs]:
         out = build(name, args.collection)

@@ -81,6 +81,12 @@ h3 { margin: 18px 0 8px; font-size: 16px; color: var(--text-secondary); font-wei
 .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .tag { position: absolute; top: 6px; left: 6px; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; }
 .card .tag.new { background: var(--good); } .card .tag.cut { background: var(--bad); }
+.card .tag.buy { background: #c2410c; font-size: 12px; }
+.buy-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.buy-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.buy-total { font-size: 18px; font-weight: 650; }
+.buy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.buy-actions a.button { display: inline-block; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; color: inherit; text-decoration: none; background: var(--surface-1); }
 .card.is-cut img { filter: grayscale(1) brightness(.7); }
 .card .qty { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,.75); color: #fff; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
 .empty { border: 2px dashed var(--border); background: transparent; color: var(--text-secondary); }
@@ -124,6 +130,17 @@ details td, details th { padding: 2px 10px 2px 0; text-align: left; }
     <h2>Deck health</h2>
     <p class="hint">"After" applies accepted swaps, plus undecided swaps that aren't marked optional. Rejecting a swap updates every number and chart.</p>
     <div class="tiles" id="tiles"></div>
+    <section id="buy-section" hidden>
+      <h2>To buy</h2>
+      <p class="hint">Cards with no free copy in the collection, at bulk-data prices. <code>buy.txt</code> from deck.py has live prices.</p>
+      <div class="buy-actions">
+        <button id="copy-buy">Copy buy list</button>
+        <button id="copy-lgs">Copy for a store</button>
+        <a class="button" id="manapool" href="https://manapool.com/add-deck" target="_blank" rel="noopener">Open in Mana Pool</a>
+        <span class="toast" id="buy-toast"></span>
+      </div>
+      <div id="buy"></div>
+    </section>
     <section id="swap-section">
       <h2>Proposed swaps</h2>
       <p class="hint">Accept or reject each swap, or choose <b>Comment</b> when you're unsure and write why. Choices and notes save as you go.</p>
@@ -186,7 +203,8 @@ function stats(list) {
 function cardHTML(k, opts = {}) {
   const c = C[k];
   if (!k || !c) return `<div class="card empty">${esc(opts.empty || "—")}</div>`;
-  const tag = opts.tag ? `<span class="tag ${opts.tag}">${opts.tag === "new" ? "NEW" : "CUT"}</span>` : "";
+  const label = opts.tag === "new" ? "NEW" : opts.tag === "cut" ? "CUT" : opts.tag === "buy" ? `BUY $${(c.price || 0).toFixed(2)}` : "";
+  const tag = opts.tag ? `<span class="tag ${opts.tag}">${label}</span>` : "";
   const qty = opts.qty > 1 ? `<span class="qty">×${opts.qty}</span>` : "";
   const tip = esc(`${c.name}${c.type ? " — " + c.type : ""}`);
   const body = c.img ? `<img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}">` : esc(c.name);
@@ -327,6 +345,65 @@ function renderPlan(after) {
     return `${i ? '<div class="flow">→</div>' : ""}<div class="step"><h3>${esc(p.name)}</h3><div class="note">${esc(p.note || "")}</div><div class="thumbs">${thumbs}</div></div>`;
   }).join("");
 }
+// A draft owns nothing yet; a built deck already owns its own list, so only extra copies need a free one.
+function buyCount(k, after) {
+  const c = C[k];
+  if (!c || /Basic Land/.test(c.type || "")) return 0;
+  return Math.max(0, (after[k] || 0) - (D.draft ? 0 : (D.list[k] || 0)) - (c.free || 0));
+}
+function renderBuy(after) {
+  const keys = Object.keys(after).filter(k => buyCount(k, after) > 0)
+    .sort((a, b) => (C[b].price || 0) - (C[a].price || 0) || C[a].name.localeCompare(C[b].name));
+  $("buy-section").hidden = !keys.length;
+  if (!keys.length) return;
+  const total = keys.reduce((t, k) => t + buyCount(k, after) * (C[k].price || 0), 0);
+  const rows = keys.map(k => `<li><span>${buyCount(k, after) > 1 ? buyCount(k, after) + "× " : ""}${esc(C[k].name)}</span><span>$${(buyCount(k, after) * (C[k].price || 0)).toFixed(2)}</span></li>`).join("");
+  $("buy").innerHTML = `<div class="buy-total">${keys.length} card${keys.length > 1 ? "s" : ""} · $${total.toFixed(2)}</div><ul class="buy-list">${rows}</ul>`;
+}
+function buyText() {
+  const after = afterList();
+  return Object.keys(after).filter(k => buyCount(k, after) > 0)
+    .sort((a, b) => C[a].name.localeCompare(C[b].name))
+    .map(k => `${buyCount(k, after)} ${C[k].name}`).join("\n");
+}
+// Store binders and bulk boxes are usually sorted by the card's own color (from its mana cost, not its identity), so group that way with rarity and type to help the search.
+const LGS_ORDER = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Colorless", "Lands"];
+function lgsGroup(c) {
+  if (/\bLand\b/.test(c.type || "")) return "Lands";
+  const NAMES = {W: "White", U: "Blue", B: "Black", R: "Red", G: "Green"};
+  const cols = Object.keys(NAMES).filter(x => (c.pips || {})[x] > 0);
+  return cols.length > 1 ? "Multicolor" : NAMES[cols[0]] || "Colorless";
+}
+function lgsText() {
+  const after = afterList();
+  const keys = Object.keys(after).filter(k => buyCount(k, after) > 0);
+  const groups = {};
+  keys.forEach(k => (groups[lgsGroup(C[k])] ||= []).push(k));
+  const count = keys.reduce((t, k) => t + buyCount(k, after), 0);
+  let out = `Cards I'm looking for (${count} cards)\n`;
+  LGS_ORDER.filter(g => groups[g]).forEach(g => {
+    out += `\n${g.toUpperCase()}\n`;
+    groups[g].sort((a, b) => C[a].name.localeCompare(C[b].name)).forEach(k => {
+      const c = C[k], type = (c.type || "").split(" — ")[0].replace(/^Legendary /, "");
+      out += `${buyCount(k, after)} ${c.name} (${[c.rarity, type].filter(Boolean).join(" ")})\n`;
+    });
+  });
+  return out + "\nAny printing is fine.";
+}
+// The Clipboard API only exists on https or localhost, so a phone on the LAN address falls back to execCommand.
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  ta.remove();
+  return ok;
+}
 function renderDeck(after) {
   const added = new Set(D.swaps.filter(applied).map(s => s.add_key));
   const cut = D.swaps.filter(applied).map(s => s.cut_key).filter(k => k && !after[k]);
@@ -336,7 +413,7 @@ function renderDeck(after) {
   const sortKeys = ks => ks.sort((a, b) => (C[a]?.cmc || 0) - (C[b]?.cmc || 0) || (C[a]?.name || a).localeCompare(C[b]?.name || b));
   let html = order.filter(g => groups[g]).map(g => {
     const n = groups[g].reduce((t, k) => t + after[k], 0);
-    return `<h3>${esc(g)} (${n})</h3><div class="grid-cards">${sortKeys(groups[g]).map(k => cardHTML(k, {qty: after[k], tag: added.has(k) && !D.list[k] ? "new" : ""})).join("")}</div>`;
+    return `<h3>${esc(g)} (${n})</h3><div class="grid-cards">${sortKeys(groups[g]).map(k => cardHTML(k, {qty: after[k], tag: buyCount(k, after) ? "buy" : added.has(k) && !D.list[k] ? "new" : ""})).join("")}</div>`;
   }).join("");
   if (cut.length) html += `<h3>Cut (${cut.length})</h3><div class="grid-cards">${cut.map(k => cardHTML(k, {tag: "cut"})).join("")}</div>`;
   $("deck").innerHTML = html;
@@ -344,7 +421,7 @@ function renderDeck(after) {
 
 function render() {
   const after = afterList(), now = stats(D.list), aft = stats(after);
-  renderTabs(); renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderDeck(after);
+  renderTabs(); renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderBuy(after); renderDeck(after);
 }
 function payload() { return {deck: D.deck, swaps: decisions, swap_list: D.swaps.map(s => ({id: s.id, cut: s.cut || null, add: s.add || null, ...decisions[s.id]}))}; }
 const SERVED = location.protocol.startsWith("http");
@@ -403,8 +480,20 @@ $("save").addEventListener("click", () => {
   $("toast").textContent = `Downloaded decisions.json. Move it to builds/${D.deck}/ or paste it to Claude.`;
 });
 $("copy").addEventListener("click", async () => {
-  await navigator.clipboard.writeText(JSON.stringify(payload(), null, 2));
-  $("toast").textContent = "Copied. Paste it to Claude.";
+  const ok = await copyText(JSON.stringify(payload(), null, 2));
+  $("toast").textContent = ok ? "Copied. Paste it to Claude." : "⚠ Couldn't copy. Use Download instead.";
+});
+$("copy-buy").addEventListener("click", async () => {
+  const ok = await copyText(buyText());
+  $("buy-toast").textContent = ok ? "✓ Copied" : "⚠ Couldn't copy on this browser";
+});
+$("copy-lgs").addEventListener("click", async () => {
+  const ok = await copyText(lgsText());
+  $("buy-toast").textContent = ok ? "✓ Copied, grouped by color for the store" : "⚠ Couldn't copy on this browser";
+});
+// Mana Pool has no link that prefills a list, so copy it as the tab opens and the user pastes into mass entry.
+$("manapool").addEventListener("click", () => {
+  copyText(buyText()).then(ok => $("buy-toast").textContent = ok ? "✓ Copied. Paste it into Mana Pool's mass entry box." : "⚠ Couldn't copy. Use Copy buy list first.");
 });
 const tip = $("tip");
 document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (!t) { tip.style.display = "none"; return; } tip.textContent = t.dataset.tip; tip.style.display = "block"; });
