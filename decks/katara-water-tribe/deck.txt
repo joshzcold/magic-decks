@@ -1,8 +1,6 @@
 1 Katara, Water Tribe's Hope (TLA) 231 [Commander]
 1 Alandra, Sky Dreamer (MKC) 94
 1 Aven Wind Guide (AKH) 195
-1 Boreas Charger (VOC) 79
-1 Chasm Skulker (FIC) 262
 1 Darien, King of Kjeldor (MKC) 59
 1 Faerie Mastermind (SOC) 114
 1 Faramir, Prince of Ithilien (LTR) 319
@@ -12,12 +10,10 @@
 1 Odric, Lunarch Marshal (INR) 36
 1 Ornithopter of Paradise (DRC) 133
 1 Prince Imrahil the Fair (LTR) 219
-1 PuPu UFO (FIN) 266
 1 Talrand, Sky Summoner (OTC) 116
 1 The Council of Four (CLB) 419
 1 The Unagi of Kyoshi Island (TLA) 77
 1 Thraben Doomsayer (C20) 104
-1 Verge Rangers (DSC) 108
 1 Willie Lumpkin, Postman (MSC) 101
 1 Ajani, Adversary of Tyrants (J25) 157
 1 Counterspell (BTD) 6
@@ -37,18 +33,14 @@
 1 Spirit Water Revival (TLA) 73
 1 Storm Herd (KHC) 33
 1 Arcane Signet (M3C) 283
-1 Archaeomancer's Map (C21) 12
 1 Azorius Signet (TDC) 312
 1 Bender's Waterskin (TLA) 255
 1 Everflowing Chalice (EOC) 137
-1 Hedron Archive (BLC) 275
 1 Idol of Oblivion (TDC) 319
 1 Mind Stone (BLC) 280
-1 Prismatic Lens (OTC) 264
 1 Shorikai, Genesis Engine (NEC) 4
 1 Sol Ring (LTC) 284
 1 Talisman of Progress (TDC) 333
-1 Thought Vessel (DSC) 256
 1 Venser's Journal (C21) 273
 1 Banishing Light (EOE) 6
 1 Cathars' Crusade (INR) 17
@@ -74,3 +66,11 @@
 1 Temple of Enlightenment (EOC) 186
 1 Thriving Heath (ECC) 172
 1 Thriving Isle (ECC) 173
+1 Command Tower
+1 Sokka, Lateral Strategist
+1 Deserted Beach
+1 Adarkar Wastes
+1 Swords to Plowshares
+1 Journey to Nowhere
+1 Battle Menu
+1 Belladonna Took
