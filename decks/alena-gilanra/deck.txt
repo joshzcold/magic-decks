@@ -1,5 +1,5 @@
-1 Alena, Kessig Trapper (CMR) 160
-1 Gilanra, Caller of Wirewood (CMR) 230
+1 Alena, Kessig Trapper (CMR) 160 [Commander]
+1 Gilanra, Caller of Wirewood (CMR) 230 [Commander]
 1 Balamb T-Rexaur (FIN) 173
 1 Boarding Party (PLST) CMR-163
 1 Cleanup Crew (SNC) 141

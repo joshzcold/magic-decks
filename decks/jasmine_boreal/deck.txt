@@ -1,3 +1,4 @@
+1 Jasmine Boreal of the Seven [Commander]
 1 Abzan Beastmaster
 1 Adventurer's Inn
 1 Alpine Grizzly
@@ -29,7 +30,6 @@
 1 Hunter's Insight
 1 Incubation Druid
 1 Indomitable Ancients
-1 Jasmine Boreal of the Seven
 1 Keep Out
 1 Kenrith's Transformation
 1 Krosan Verge

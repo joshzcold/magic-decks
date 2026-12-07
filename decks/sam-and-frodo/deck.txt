@@ -1,5 +1,5 @@
-1 Frodo, Adventurous Hobbit (LTC) 461
-1 Sam, Loyal Attendant (LTC) 7
+1 Frodo, Adventurous Hobbit (LTC) 461 [Commander]
+1 Sam, Loyal Attendant (LTC) 7 [Commander]
 1 Banquet Guests (LTC) 47
 1 Bilbo, Birthday Celebrant (LTC) 48
 1 Bilbo, Fellow Conspirator (HOC) 4

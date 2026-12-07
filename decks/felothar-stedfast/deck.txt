@@ -1,3 +1,4 @@
+1 Felothar the Steadfast [Commander]
 1 Perimeter Captain
 1 Swords to Plowshares
 1 Crystal Barricade
@@ -48,7 +49,6 @@
 1 Sidar Kondo of Jamuraa
 1 Ikra Shidiqi, the Usurper
 1 Doran, Besieged by Time
-1 Felothar the Steadfast
 1 Betor, Kin to All
 1 Sol Ring
 1 Walking Bulwark

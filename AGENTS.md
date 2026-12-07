@@ -9,7 +9,7 @@ When building or improving a deck we should use the local Scryfall bulk cache to
 Card ownership is tracked in **Mythic Tools**.
 
 - **Collection:** export from Mythic Tools as CSV to `collection/collection.csv` (git ignored). It includes every card owned, including those sleeved in decks.
-- **Active decks:** `decks/<name>/deck.txt`, one folder per deck that is physically built, with the list in `<qty> <name>` or `<qty> <name> (SET) <number>` format.
+- **Active decks:** `decks/<name>/deck.txt`, one folder per deck that is physically built, with the list in `<qty> <name>` or `<qty> <name> (SET) <number>` format. Commanders (both, for partners) are tagged with Archidekt's category syntax, `1 Yurlok of Scorch Thrash [Commander]`.
 
 **Every card in a `decks/<name>/deck.txt` is taken out of the collection.** A card is only free for a new deck or addition when owned copies exceed copies used across all active decks. Apply this everywhere in deck building: when suggesting cards, deciding what to buy, and calling something "owned". When rebuilding an existing active deck, its own `decks/<name>/deck.txt` is excluded so it doesn't conflict with itself.
 

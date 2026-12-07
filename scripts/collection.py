@@ -20,7 +20,11 @@ DECKS_DIR = Path("decks")
 BASICS = {"plains", "island", "swamp", "mountain", "forest", "wastes"}
 
 # "1 Card Name", "1x Card Name", "1 Card Name (SET) 123", "1 Card Name (SET) 123 *F*"
-DECK_LINE = re.compile(r"^(\d+)x?\s+(.+?)(?:\s+\([A-Za-z0-9]+\)(?:\s+\S+)?)?(?:\s+\*[A-Z]+\*)*\s*$")
+# Trailing Archidekt tags are allowed: categories in [brackets] and a ^label^.
+DECK_LINE = re.compile(
+    r"^(\d+)x?\s+(.+?)(?:\s+\([A-Za-z0-9]+\)(?:\s+[^\s\[^]+)?)?(?:\s+\*[A-Z]+\*)*(?:\s+\[[^\]]*\])?(?:\s+\^[^^]*\^)?\s*$"
+)
+COMMANDER_TAG = re.compile(r"\[([^\]]*)\]")
 TOKEN_SET = re.compile(r"^t[a-z0-9]{3}$", re.IGNORECASE)
 SECTION_HEADERS = {"deck", "commander", "sideboard", "maybeboard", "companion", "about"}
 
@@ -50,6 +54,22 @@ def load_deck(path: Path, names: dict[str, str] | None = None) -> Counter:
             if names is not None:
                 names.setdefault(card_key(parsed[1]), parsed[1])
     return cards
+
+
+def load_commanders(path: Path) -> list[str]:
+    """Card names tagged [Commander] (Archidekt's category syntax) or listed under a Commander section header."""
+    commanders, section = [], None
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        header = line.strip().casefold().rstrip(":")
+        if header in SECTION_HEADERS:
+            section = header
+            continue
+        parsed = parse_deck_line(line)
+        tag = COMMANDER_TAG.search(line)
+        tagged = tag and "commander" in [c.split("{")[0].strip().casefold() for c in tag.group(1).split(",")]
+        if parsed and (section == "commander" or tagged):
+            commanders.append(parsed[1])
+    return commanders
 
 
 @dataclass
