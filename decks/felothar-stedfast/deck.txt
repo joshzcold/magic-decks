@@ -36,7 +36,6 @@
 1 Carven Caryatid
 1 Arbor Adherent
 1 Bedrock Tortoise
-1 Flatman
 1 Rampart Architect
 1 Fecund Greenshell
 1 Seedborn Muse
@@ -47,7 +46,6 @@
 1 Anguished Unmaking
 1 Faeburrow Elder
 1 Sidar Kondo of Jamuraa
-1 Ikra Shidiqi, the Usurper
 1 Doran, Besieged by Time
 1 Betor, Kin to All
 1 Sol Ring
@@ -83,3 +81,5 @@
 1 Temple of Silence
 1 Twilight Mire
 1 Woodland Cemetery
+1 Tree of Redemption
+1 Wingmantle Chaplain

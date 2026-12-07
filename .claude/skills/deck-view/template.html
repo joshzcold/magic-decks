@@ -158,7 +158,8 @@ const CAT_ORDER = ["land", "wrath", "interaction", "ramp", "draw"];
 const CAT_LABEL = {land: "Lands", wrath: "Wraths", interaction: "Interaction", ramp: "Ramp", draw: "Card draw", other: "Other"};
 const STAT_KEYS = [["lands", "Lands"], ["ramp", "Ramp"], ["draw", "Card draw"], ["interaction", "Interaction"], ["wrath", "Wraths"]];
 
-function applied(s) { const d = decisions[s.id].status; return d === "accepted" || ((d === "pending" || d === "comment") && !s.optional); }
+// Swaps already written to deck.txt are part of the current list, so they no longer count as changes.
+function applied(s) { if (s.applied) return false; const d = decisions[s.id].status; return d === "accepted" || ((d === "pending" || d === "comment") && !s.optional); }
 function afterList() {
   const list = Object.assign({}, D.list);
   D.swaps.filter(applied).forEach(s => {
@@ -202,7 +203,7 @@ function checkbox(field, on, label, title) {
   return `<label class="pull" title="${title}"><input type="checkbox" data-field="${field}" ${on ? "checked" : ""}> ${label}</label>`;
 }
 // A swap is done when the cut card is pulled from the deck and the added card is found in the collection.
-function isDone(s, d) { return d.status === "accepted" && (!s.cut_key || d.pulled) && (!s.add_key || d.found); }
+function isDone(s, d) { return s.applied || (d.status === "accepted" && (!s.cut_key || d.pulled) && (!s.add_key || d.found)); }
 
 function renderTabs(first = false) {
   const served = location.protocol.startsWith("http");
@@ -262,7 +263,7 @@ function renderSwaps() {
     const acc = d.status === "accepted";
     return `<div class="swap ${d.status}${isDone(s, d) ? " done" : ""}" data-id="${s.id}">
       ${side(s.cut_key, "Empty slot", acc ? checkbox("pulled", d.pulled, "Pulled", "Taken out of the deck") : "", acc && d.pulled)}<div class="arrow">→</div>${side(s.add_key, "Nothing", acc ? checkbox("found", d.found, "Found", "Found in the collection") : "", acc && d.found)}
-      <div>${groupBy === "type" && s.round ? `<div class="round">${esc(s.round)}</div>` : ""}${s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>${s.reply ? `<div class="reply"><b>Claude:</b> ${esc(s.reply)}</div>` : ""}
+      <div>${s.applied ? '<div class="round"><b>✓ Applied to deck.txt</b></div>' : ""}${groupBy === "type" && s.round ? `<div class="round">${esc(s.round)}</div>` : ""}${s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>${s.reply ? `<div class="reply"><b>Claude:</b> ${esc(s.reply)}</div>` : ""}
         <div class="actions"><button data-act="accepted" class="${d.status === "accepted" ? "on-accept" : ""}">✓ Accept</button>
         <button data-act="rejected" class="${d.status === "rejected" ? "on-reject" : ""}">✕ Reject</button>
         <button data-act="comment" class="${d.status === "comment" ? "on-comment" : ""}">💬 Comment</button></div>
