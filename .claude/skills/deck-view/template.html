@@ -28,6 +28,7 @@ nav.tabs { display: flex; gap: 2px; padding: 8px 24px 0; background: var(--surfa
 nav.tabs a { padding: 8px 14px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; color: var(--text-secondary); text-decoration: none; white-space: nowrap; font-size: 14px; }
 nav.tabs a:hover { color: var(--text-primary); background: var(--surface-1); }
 nav.tabs a.active { background: var(--surface-1); border-color: var(--border); color: var(--text-primary); font-weight: 600; margin-bottom: -1px; }
+nav.tabs .dot.comment { background: var(--accent); }
 nav.tabs .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--series-after); margin-left: 6px; vertical-align: 2px; }
 header { display: flex; gap: 20px; align-items: flex-start; padding: 24px 32px; background: var(--surface-1); border-bottom: 1px solid var(--border); }
 header img { width: 160px; border-radius: 8px; }
@@ -40,6 +41,7 @@ button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid
 button.primary { background: var(--series-after); border-color: var(--series-after); color: #fff; }
 button.on-accept { background: var(--good); border-color: var(--good); color: #fff; }
 button.on-reject { background: var(--bad); border-color: var(--bad); color: #fff; }
+button.on-comment { background: var(--accent); border-color: var(--accent); color: #fff; }
 main { padding: 8px 32px 48px; max-width: 1400px; }
 h2 { margin: 32px 0 6px; font-size: 20px; }
 h3 { margin: 18px 0 8px; font-size: 16px; color: var(--text-secondary); font-weight: 600; }
@@ -54,12 +56,26 @@ h3 { margin: 18px 0 8px; font-size: 16px; color: var(--text-secondary); font-wei
 .swap { background: var(--surface-1); border: 2px solid var(--border); border-radius: 12px; padding: 14px; display: grid; grid-template-columns: 150px 24px 150px 1fr; gap: 10px; align-items: start; }
 .swap.accepted { border-color: var(--good); }
 .swap.rejected { opacity: .55; }
+.swap.comment { border-color: var(--accent); }
+.side.checked .card { filter: grayscale(1); opacity: .45; }
+.side.checked .name, .side.checked .meta { opacity: .55; }
+.swap.done { opacity: .45; filter: grayscale(1); border-color: var(--border); }
+.swap .pull { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
+.swap .pull input { width: 17px; height: 17px; cursor: pointer; }
+.pulled-count { color: var(--text-secondary); }
+.comment-count { color: var(--accent); }
 .swap .arrow { align-self: center; font-size: 22px; color: var(--text-secondary); text-align: center; }
 .swap .side .name { font-size: 13px; font-weight: 600; margin-top: 4px; }
 .swap .side .meta { font-size: 12px; color: var(--text-secondary); }
 .swap .reason { font-size: 14px; }
+.swap .reply { margin-top: 8px; padding: 6px 9px; border-left: 3px solid var(--accent); background: var(--surface-0); font-size: 13px; color: var(--text-secondary); }
+.group-by { display: flex; gap: 6px; align-items: center; margin: 4px 0 6px; font-size: 13px; color: var(--text-secondary); }
+.group-by button { padding: 3px 10px; font-size: 13px; }
+.group-by button.on { background: var(--text-primary); border-color: var(--text-primary); color: var(--surface-1); }
+.swap .round { font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
 .swap .optional { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; }
-.swap .actions { display: flex; gap: 8px; margin-top: 10px; }
+.swap .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.swap .actions button { white-space: nowrap; padding: 5px 10px; }
 .swap textarea { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); resize: vertical; min-height: 34px; }
 .card { position: relative; width: 100%; aspect-ratio: 488 / 680; border-radius: 4.75% / 3.5%; overflow: hidden; background: var(--grid); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; padding: 0; }
 .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -100,7 +116,7 @@ details td, details th { padding: 2px 10px 2px 0; text-align: left; }
   <header id="head"></header>
   <div class="bar">
     <div class="counts" id="counts"></div>
-    <button class="primary" id="save">Save choices</button>
+    <button class="primary" id="save">Download choices</button>
     <button id="copy">Copy as JSON</button>
     <span class="toast" id="toast"></span>
   </div>
@@ -110,7 +126,8 @@ details td, details th { padding: 2px 10px 2px 0; text-align: left; }
     <div class="tiles" id="tiles"></div>
     <section id="swap-section">
       <h2>Proposed swaps</h2>
-      <p class="hint">Accept or reject each swap, add a note if you want something changed, then click <b>Save choices</b>.</p>
+      <p class="hint">Accept or reject each swap, or choose <b>Comment</b> when you're unsure and write why. Choices and notes save as you go.</p>
+      <div class="group-by" id="group-by"></div>
       <div id="swaps"></div>
     </section>
     <h2>Charts</h2>
@@ -130,7 +147,7 @@ details td, details th { padding: 2px 10px 2px 0; text-align: left; }
 const D = __DATA__;
 const C = D.cards;
 const decisions = {};
-D.swaps.forEach((s, i) => { s.id = s.id || String(i + 1); decisions[s.id] = Object.assign({status: "pending", note: ""}, D.decisions[s.id] || {}); });
+D.swaps.forEach((s, i) => { s.id = s.id || String(i + 1); decisions[s.id] = Object.assign({status: "pending", note: "", pulled: false, found: false}, D.decisions[s.id] || {}); });
 const saved = JSON.parse(localStorage.getItem("deckview:" + D.deck) || "{}");
 for (const id in saved) if (decisions[id] && decisions[id].status === "pending" && !D.decisions[id]) decisions[id] = saved[id];
 
@@ -141,7 +158,7 @@ const CAT_ORDER = ["land", "wrath", "interaction", "ramp", "draw"];
 const CAT_LABEL = {land: "Lands", wrath: "Wraths", interaction: "Interaction", ramp: "Ramp", draw: "Card draw", other: "Other"};
 const STAT_KEYS = [["lands", "Lands"], ["ramp", "Ramp"], ["draw", "Card draw"], ["interaction", "Interaction"], ["wrath", "Wraths"]];
 
-function applied(s) { const d = decisions[s.id].status; return d === "accepted" || (d === "pending" && !s.optional); }
+function applied(s) { const d = decisions[s.id].status; return d === "accepted" || ((d === "pending" || d === "comment") && !s.optional); }
 function afterList() {
   const list = Object.assign({}, D.list);
   D.swaps.filter(applied).forEach(s => {
@@ -174,30 +191,42 @@ function cardHTML(k, opts = {}) {
   const body = c.img ? `<img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}">` : esc(c.name);
   return `<div class="card ${opts.tag === "cut" ? "is-cut" : ""}" data-tip="${tip}" data-img="${esc(c.img || "")}">${body}${tag}${qty}</div>`;
 }
-function side(k, label) {
+function side(k, label, check = "", checked = false) {
   const c = C[k];
   if (!c) return `<div class="side">${cardHTML(null, {empty: label})}</div>`;
   const owned = D.list[k] ? "in this deck" : c.free > 0 ? `${c.free} free` : "⚠ no free copy";
-  return `<div class="side">${cardHTML(k)}<div class="name">${esc(c.name)}${money(c.price || 0)}</div>
-    <div class="meta">${esc(c.rarity || "")} · ${esc(c.colors || "")} · ${owned}</div></div>`;
+  return `<div class="side${checked ? " checked" : ""}">${cardHTML(k)}<div class="name">${esc(c.name)}${money(c.price || 0)}</div>
+    <div class="meta">${esc(c.rarity || "")} · ${esc(c.colors || "")} · ${owned}</div>${check}</div>`;
 }
+function checkbox(field, on, label, title) {
+  return `<label class="pull" title="${title}"><input type="checkbox" data-field="${field}" ${on ? "checked" : ""}> ${label}</label>`;
+}
+// A swap is done when the cut card is pulled from the deck and the added card is found in the collection.
+function isDone(s, d) { return d.status === "accepted" && (!s.cut_key || d.pulled) && (!s.add_key || d.found); }
 
-function renderTabs() {
+function renderTabs(first = false) {
   const served = location.protocol.startsWith("http");
-  $("tabs").innerHTML = D.tabs.map(t => `<a href="${served ? `/${t.deck}/` : `../${t.deck}/view.html`}" class="${t.deck === D.deck ? "active" : ""}"
-    ${t.swaps ? 'title="Has proposed swaps"' : ""}>${esc(t.label)}${t.swaps ? '<span class="dot"></span>' : ""}</a>`).join("");
+  const mine = {pending: 0, comment: 0};
+  Object.values(decisions).forEach(d => { if (d.status in mine) mine[d.status]++; });
+  const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  $("tabs").innerHTML = D.tabs.map(t => {
+    const o = t.deck === D.deck ? mine : (t.open || {pending: 0, comment: 0});
+    const tip = [o.pending && `${plural(o.pending, "swap")} to decide`, o.comment && `${plural(o.comment, "comment")} waiting on Claude`].filter(Boolean).join(", ");
+    const dot = o.pending ? '<span class="dot"></span>' : o.comment ? '<span class="dot comment"></span>' : "";
+    return `<a href="${served ? `/${t.deck}/` : `../${t.deck}/view.html`}" class="${t.deck === D.deck ? "active" : ""}" ${tip ? `title="${tip}"` : ""}>${esc(t.label)}${dot}</a>`;
+  }).join("");
   const active = $("tabs").querySelector(".active");
-  if (active) active.scrollIntoView({inline: "center", block: "nearest"});
+  if (first && active) active.scrollIntoView({inline: "center", block: "nearest"});
 }
 function renderHead() {
   const imgs = D.commanders.map(k => C[k]).filter(c => c && c.img).map(c => `<img src="${esc(c.img)}" alt="${esc(c.name)}">`).join("");
   $("head").innerHTML = `<div class="commanders">${imgs}</div><div><h1>${esc(D.title)}</h1><p class="goal">${esc(D.goal)}</p></div>`;
 }
 function renderCounts() {
-  const n = {accepted: 0, rejected: 0, pending: 0};
+  const n = {accepted: 0, rejected: 0, comment: 0, pending: 0};
   Object.values(decisions).forEach(d => n[d.status]++);
   $("counts").innerHTML = D.swaps.length
-    ? `<span class="ok">✓ ${n.accepted} accepted</span><span class="short">✕ ${n.rejected} rejected</span><span>… ${n.pending} undecided</span>`
+    ? `<span class="ok">✓ ${n.accepted} accepted</span><span class="short">✕ ${n.rejected} rejected</span><span class="comment-count">💬 ${n.comment} comment</span><span>… ${n.pending} undecided</span>${n.accepted ? `<span class="pulled-count">📦 ${D.swaps.filter(s => isDone(s, decisions[s.id])).length} of ${n.accepted} swapped</span>` : ""}`
     : `<span>No proposed swaps</span>`;
 }
 function renderTiles(now, after) {
@@ -211,17 +240,33 @@ function renderTiles(now, after) {
   html += tile("Average mana value", now.avg.toFixed(2), after.avg.toFixed(2), null);
   $("tiles").innerHTML = html;
 }
+const TYPE_ORDER = ["Creature", "Planeswalker", "Artifact", "Enchantment", "Instant", "Sorcery", "Battle", "Land"];
+const TYPE_LABEL = {Creature: "Creatures", Planeswalker: "Planeswalkers", Artifact: "Artifacts", Enchantment: "Enchantments", Instant: "Instants", Sorcery: "Sorceries", Battle: "Battles", Land: "Lands", Other: "Other"};
+// Swaps are grouped by the added card's main type, since that's the card to go find; a cut with no add uses the cut card.
+function swapType(s) {
+  const type = (C[s.add_key] || C[s.cut_key] || {}).type || "";
+  return TYPE_ORDER.find(x => type.split(" — ")[0].includes(x)) || "Other";
+}
+let groupBy = localStorage.getItem("deckview:groupBy") || "type";
+function renderGroupBy() {
+  $("group-by").innerHTML = `Group by <button data-group="type" class="${groupBy === "type" ? "on" : ""}">Card type</button><button data-group="round" class="${groupBy === "round" ? "on" : ""}">Round</button>`;
+}
 function renderSwaps() {
   if (!D.swaps.length) { $("swap-section").style.display = "none"; return; }
-  const rounds = [...new Set(D.swaps.map(s => s.round || "Swaps"))];
-  $("swaps").innerHTML = rounds.map(r => `<h3>${esc(r)}</h3><div class="swaps">${D.swaps.filter(s => (s.round || "Swaps") === r).map(s => {
+  renderGroupBy();
+  const keyOf = s => groupBy === "type" ? swapType(s) : (s.round || "Swaps");
+  const keys = [...new Set(D.swaps.map(keyOf))];
+  if (groupBy === "type") keys.sort((a, b) => [...TYPE_ORDER, "Other"].indexOf(a) - [...TYPE_ORDER, "Other"].indexOf(b));
+  $("swaps").innerHTML = keys.map(r => `<h3>${esc(groupBy === "type" ? TYPE_LABEL[r] : r)} (${D.swaps.filter(s => keyOf(s) === r).length})</h3><div class="swaps">${D.swaps.filter(s => keyOf(s) === r).map(s => {
     const d = decisions[s.id];
-    return `<div class="swap ${d.status}" data-id="${s.id}">
-      ${side(s.cut_key, "Empty slot")}<div class="arrow">→</div>${side(s.add_key, "Nothing")}
-      <div>${s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>
+    const acc = d.status === "accepted";
+    return `<div class="swap ${d.status}${isDone(s, d) ? " done" : ""}" data-id="${s.id}">
+      ${side(s.cut_key, "Empty slot", acc ? checkbox("pulled", d.pulled, "Pulled", "Taken out of the deck") : "", acc && d.pulled)}<div class="arrow">→</div>${side(s.add_key, "Nothing", acc ? checkbox("found", d.found, "Found", "Found in the collection") : "", acc && d.found)}
+      <div>${groupBy === "type" && s.round ? `<div class="round">${esc(s.round)}</div>` : ""}${s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>${s.reply ? `<div class="reply"><b>Claude:</b> ${esc(s.reply)}</div>` : ""}
         <div class="actions"><button data-act="accepted" class="${d.status === "accepted" ? "on-accept" : ""}">✓ Accept</button>
-        <button data-act="rejected" class="${d.status === "rejected" ? "on-reject" : ""}">✕ Reject</button></div>
-        <textarea placeholder="Note (e.g. try a different land)">${esc(d.note)}</textarea></div></div>`;
+        <button data-act="rejected" class="${d.status === "rejected" ? "on-reject" : ""}">✕ Reject</button>
+        <button data-act="comment" class="${d.status === "comment" ? "on-comment" : ""}">💬 Comment</button></div>
+        <textarea placeholder="${d.status === "comment" ? "What are you unsure about? Claude will answer or rework this swap" : "Note (e.g. try a different land)"}">${esc(d.note)}</textarea></div></div>`;
   }).join("")}</div>`).join("");
 }
 
@@ -298,29 +343,59 @@ function renderDeck(after) {
 
 function render() {
   const after = afterList(), now = stats(D.list), aft = stats(after);
-  renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderDeck(after);
+  renderTabs(); renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderDeck(after);
 }
 function payload() { return {deck: D.deck, swaps: decisions, swap_list: D.swaps.map(s => ({id: s.id, cut: s.cut || null, add: s.add || null, ...decisions[s.id]}))}; }
-function remember() { localStorage.setItem("deckview:" + D.deck, JSON.stringify(decisions)); }
+const SERVED = location.protocol.startsWith("http");
+let saveTimer = null, dirty = false;
+function remember(delay = 0) {
+  localStorage.setItem("deckview:" + D.deck, JSON.stringify(decisions));
+  if (!SERVED) { $("toast").textContent = "Saved in this browser. Use Download to send choices to Claude."; return; }
+  dirty = true;
+  $("toast").textContent = "Saving…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(pushSave, delay);
+}
+async function pushSave() {
+  clearTimeout(saveTimer);
+  if (!dirty) return;
+  dirty = false;
+  try {
+    const r = await fetch("decisions", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload(), null, 2)});
+    if (!r.ok) throw new Error(r.status);
+    $("toast").textContent = `✓ Saved ${new Date().toLocaleTimeString()} to builds/${D.deck}/decisions.json`;
+  } catch (err) {
+    dirty = true;
+    $("toast").textContent = "⚠ Not saved: is the deck-view server still running? Your choices are kept in this browser.";
+  }
+}
+window.addEventListener("pagehide", () => {
+  if (SERVED && dirty) navigator.sendBeacon("decisions", new Blob([JSON.stringify(payload())], {type: "application/json"}));
+});
 
 $("swaps").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const id = b.closest(".swap").dataset.id, d = decisions[id];
   d.status = d.status === b.dataset.act ? "pending" : b.dataset.act;
+  if (d.status !== "accepted") { d.pulled = false; d.found = false; }
+  remember(); render();
+  if (d.status === "comment") document.querySelector(`.swap[data-id="${id}"] textarea`).focus();
+});
+$("group-by").addEventListener("click", e => {
+  const b = e.target.closest("button[data-group]"); if (!b) return;
+  groupBy = b.dataset.group; localStorage.setItem("deckview:groupBy", groupBy); renderSwaps();
+});
+$("swaps").addEventListener("change", e => {
+  if (!e.target.matches("input[data-field]")) return;
+  decisions[e.target.closest(".swap").dataset.id][e.target.dataset.field] = e.target.checked;
   remember(); render();
 });
 $("swaps").addEventListener("input", e => {
   if (e.target.tagName !== "TEXTAREA") return;
-  decisions[e.target.closest(".swap").dataset.id].note = e.target.value; remember();
+  decisions[e.target.closest(".swap").dataset.id].note = e.target.value; remember(700);
 });
-$("save").addEventListener("click", async () => {
+$("save").addEventListener("click", () => {
   const body = JSON.stringify(payload(), null, 2);
-  if (location.protocol.startsWith("http")) {
-    try {
-      const r = await fetch("decisions", {method: "POST", headers: {"Content-Type": "application/json"}, body});
-      if (r.ok) { $("toast").textContent = `Saved to builds/${D.deck}/decisions.json. Tell Claude you're done.`; return; }
-    } catch (err) {}
-  }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([body], {type: "application/json"}));
   a.download = "decisions.json"; a.click();
@@ -338,8 +413,10 @@ document.addEventListener("click", e => {
   if (c && c.dataset.img && !e.target.closest(".swap .actions")) { $("zoom").querySelector("img").src = c.dataset.img.replace("/normal/", "/large/"); $("zoom").style.display = "flex"; }
 });
 $("zoom").addEventListener("click", () => $("zoom").style.display = "none");
-if (!D.swaps.length) { $("save").hidden = true; $("copy").hidden = true; }
-renderTabs(); renderHead(); render();
+if (!D.swaps.length || SERVED) $("save").hidden = true;
+if (!D.swaps.length) $("copy").hidden = true;
+if (SERVED && D.swaps.length) $("toast").textContent = "Choices save automatically.";
+renderHead(); render(); renderTabs(true);
 </script>
 </body>
 </html>

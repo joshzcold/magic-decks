@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import importlib
 import json
 import re
 import sys
@@ -19,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, "scripts")
-from collection import card_key, load_collection, load_deck, set_collection_path  # noqa: E402
+from collection import card_key, load_collection, load_commanders, load_deck, set_collection_path  # noqa: E402
 from find_buildable_commanders import categories  # noqa: E402
 
 INDEX_PATH = Path("data/scryfall/default-cards-index.json")
@@ -117,12 +118,24 @@ def deck_title(deck: str) -> str:
     return deck
 
 
+def open_swaps(deck: str) -> dict[str, int]:
+    """Counts of undecided swaps and swaps with a comment waiting on a reply."""
+    swaps_path, decisions_path = Path("builds") / deck / "swaps.json", Path("builds") / deck / "decisions.json"
+    if not swaps_path.exists():
+        return {"pending": 0, "comment": 0}
+    swaps = json.loads(swaps_path.read_text(encoding="utf-8")).get("swaps", [])
+    decided = json.loads(decisions_path.read_text(encoding="utf-8")).get("swaps", {}) if decisions_path.exists() else {}
+    ids = [s.get("id") or str(i + 1) for i, s in enumerate(swaps)]
+    statuses = [decided.get(i, {}).get("status", "pending") for i in ids]
+    return {"pending": statuses.count("pending"), "comment": statuses.count("comment")}
+
+
 def tabs() -> list[dict]:
     result = []
     for path in sorted(Path("decks").glob("*/deck.txt")):
         deck = path.parent.name
         title = deck_title(deck)
-        result.append({"deck": deck, "label": title.split(",")[0], "swaps": (Path("builds") / deck / "swaps.json").exists()})
+        result.append({"deck": deck, "label": title.split(",")[0], "open": open_swaps(deck)})
     return sorted(result, key=lambda t: t["label"].lower())
 
 
@@ -157,7 +170,8 @@ def build(deck: str, collection: str | None) -> Path:
 
     cards_in_deck = load_deck(deck_path)
     title = proposal.get("title") or deck_title(deck)
-    commanders = [card_key(proposal["commander"])] if proposal.get("commander") else find_commanders(title, list(cards_in_deck), index)
+    listed = [card_key(n) for n in load_commanders(deck_path)]
+    commanders = listed or ([card_key(proposal["commander"])] if proposal.get("commander") else find_commanders(title, list(cards_in_deck), index))
     identity = {c for k in commanders for c in index.get(k, {}).get("color_identity", [])} or set("WUBRG")
     names = {card_key(n): n for n in cards_in_deck}
     for swap in proposal.get("swaps", []):
@@ -204,6 +218,21 @@ def build(deck: str, collection: str | None) -> Path:
     return out
 
 
+def fresh_module():
+    """This file and the scripts it uses, re-imported whenever one changes, so a running server picks up code edits."""
+    global _fresh, _fresh_mtime
+    sources = [Path(__file__), Path("scripts/collection.py"), Path("scripts/find_buildable_commanders.py")]
+    mtime = max(p.stat().st_mtime for p in sources)
+    if globals().get("_fresh_mtime") != mtime:
+        sys.path.insert(0, str(Path(__file__).parent))
+        for name in ("collection", "find_buildable_commanders"):
+            importlib.reload(importlib.import_module(name))
+        module = importlib.import_module("deck_view")
+        _fresh = importlib.reload(module) if globals().get("_fresh") else module
+        _fresh_mtime = mtime
+    return _fresh
+
+
 def serve(deck: str, port: int, collection: str | None, open_browser: bool) -> None:
     decks = {t["deck"] for t in tabs()}
 
@@ -223,7 +252,7 @@ def serve(deck: str, port: int, collection: str | None, open_browser: bool) -> N
             if name is None or rest not in ("", "view.html"):
                 self.send_error(404)
                 return
-            body = build(name, collection).read_bytes()
+            body = fresh_module().build(name, collection).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
@@ -264,7 +293,7 @@ def main() -> None:
     parser.add_argument("--open", action="store_true", help="Open the page in the default browser")
     args = parser.parse_args()
     all_tabs = tabs()
-    first = args.deck or next((t["deck"] for t in all_tabs if t["swaps"]), all_tabs[0]["deck"])
+    first = args.deck or next((t["deck"] for t in all_tabs if t["open"]["pending"]), all_tabs[0]["deck"])
     if args.serve:
         serve(first, args.port, args.collection, args.open)
         return

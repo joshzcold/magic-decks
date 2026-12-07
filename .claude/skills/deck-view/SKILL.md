@@ -5,7 +5,7 @@ description: Build a visual HTML page for an active commander deck with card ima
 
 # Deck View
 
-Turns a deck and its proposed swaps into `builds/<deck>/view.html`. The user decides in the browser, and the choices come back as `builds/<deck>/decisions.json`.
+Turns a deck and its proposed swaps into `builds/<deck>/view.html`. The user decides in the browser (Accept, Reject or Comment), and every change saves automatically to `builds/<deck>/decisions.json`.
 
 ## 1. Write the proposal
 
@@ -27,8 +27,8 @@ Write `builds/<deck>/swaps.json` (drafts live in `builds/`, never in `decks/`). 
 ```
 
 - **plan** (optional): the steps of "How It Wins" with the cards that serve each one. They become the plan diagram and the first groups of the deck grid. Leave it out and the steps come from the numbered "How It Wins" list in `goal.md`, with every card that step names (full name, or the part before the comma). Write it by hand only when the goal's lists are too thin. Cards not in a step are grouped by category.
-- **swaps:** the `deck-swaps` table, one entry per row. Leave `cut` out for an empty slot and `add` out for a forced cut. `step` puts the add into that plan step (use the step's bold name from `goal.md`). Undecided swaps count as applied unless `optional` is true; mark stand-ins for unowned cards optional.
-- **title** and **commander** (optional): default to the `goal.md` heading and the commander cards it names.
+- **swaps:** the `deck-swaps` table, one entry per row. The page groups them by the added card's type (Creatures, Artifacts, Lands…) or by `round`, with a toggle. Leave `cut` out for an empty slot and `add` out for a forced cut. `step` puts the add into that plan step (use the step's bold name from `goal.md`). Undecided swaps count as applied unless `optional` is true; mark stand-ins for unowned cards optional.
+- **title** and **commander** (optional): default to the `goal.md` heading and the cards tagged `[Commander]` in `deck.txt`.
 - **categories:** hand corrections where the rules-text patterns are wrong (X-damage wipes, edicts, pingers counted as wraths). Check the Wraths and Interaction numbers against the list before writing this.
 
 `swaps.json` is optional: without it the page shows the deck, charts and grid only.
@@ -39,14 +39,17 @@ Write `builds/<deck>/swaps.json` (drafts live in `builds/`, never in `decks/`). 
 python3 .claude/skills/deck-view/deck_view.py <deck> --collection tmp/collection_clean.csv --serve --open
 ```
 
-Every active deck gets a tab (named from its `goal.md` title, with a dot when it has `swaps.json`), and the deck named on the command line opens first. Without a deck name and without `--serve`, every deck's page is written. Always pass `--open` so the page opens in the user's default browser as soon as it's built. Run it in the background and also give the user `http://127.0.0.1:8765/<deck>/` in case the browser didn't open. If the port is taken because a server from earlier is still running, don't start another: open the URL with `xdg-open` (Linux) or `open` (macOS). The server rebuilds the page on every load, so edits to `swaps.json` show after a refresh. Without `--serve` it writes the file (and opens it with `--open`); then Save downloads `decisions.json` instead, and Copy as JSON works everywhere.
+Every active deck gets a tab (named from its `goal.md` title, with a blue dot while any swap is undecided, or a purple dot while a comment waits on a reply), and the deck named on the command line opens first. Without a deck name and without `--serve`, every deck's page is written. Always pass `--open` so the page opens in the user's default browser as soon as it's built. Run it in the background and also give the user `http://127.0.0.1:8765/<deck>/` in case the browser didn't open. If the port is taken because a server from earlier is still running, don't start another: open the URL with `xdg-open` (Linux) or `open` (macOS). The server rebuilds the page on every load, so edits to `swaps.json` show after a refresh. Without `--serve` it writes the file (and opens it with `--open`); choices then stay in the browser, and Download choices or Copy as JSON hands them over.
 
 ## 3. Read the choices back
 
-When the user says they're done, read `builds/<deck>/decisions.json`:
+Choices save as the user clicks, so read `builds/<deck>/decisions.json` whenever they say they've reviewed a deck:
 
-- `swaps` maps each swap id (its 1-based position, or its `id` field) to `{"status": "accepted" | "rejected" | "pending", "note": "..."}`; `swap_list` repeats this with the card names.
+- `swaps` maps each swap id (its 1-based position, or its `id` field) to `{"status": "accepted" | "rejected" | "comment" | "pending", "note": "...", "pulled": true | false, "found": true | false}`; `swap_list` repeats this with the card names.
+- **comment** means the user is undecided: answer the note in the swap's `reply` field (shown on the page under the reason) and briefly in chat, and if it points to a better card, rework the swap. Until it's resolved, a commented swap counts as applied in the page's numbers, like an undecided one.
 - Rejected swaps with a note are requests: find a different add or cut for that slot, update `swaps.json`, and ask the user to refresh.
-- Once everything is accepted or dropped, write `<deck>_config.json` from the accepted swaps and run `python3 ./scripts/deck.py <deck>_config.json` for the pull and buy lists. Don't edit `decks/<deck>/deck.txt` until the user has physically made the swaps.
+- Give a reworked swap a new `id` (e.g. `2b`) so it shows as undecided; keep the ids of swaps you didn't change so their choices stick. Remove rejected swaps you aren't replacing.
+- When the user's note shows the goal was wrong (a card they want kept is under Avoid), update `goal.md` too.
+- Once everything is accepted or dropped, write `<deck>_config.json` from the accepted swaps and run `python3 ./scripts/deck.py <deck>_config.json` for the pull and buy lists. Don't edit `decks/<deck>/deck.txt` until the user has physically made the swaps: accepted swaps get a **Pulled** checkbox under the cut card (taken out of the deck) and a **Found** checkbox under the add (found in the collection). A swap is physically done when both are ticked (only the one that applies for an empty slot or a cut with no add). Once every accepted swap in a deck is done, offer to apply them to `decks/<deck>/deck.txt` so the cards count as taken.
 
 Stop the server when the review is over.
