@@ -103,6 +103,8 @@ Validates the config, then writes `builds/<deckname>/`:
 | `pull.txt` | Owned cards to take from the collection, with set/collector number and container. When rebuilding an active deck, also lists cards to remove and put back |
 | `deck.csv` | Review table: status (owned / buy / partial / in deck / cut), category, cut reason, mana value, price, type, rules text |
 
+For a checkbox pull list sorted the way the collection is stored (bulk by non-basic lands, commons by color, legendaries, uncommon and better by type), run the deck-view skill's `pull_list.py` after `deck.py`.
+
 Live prices are fetched only for cards to buy; `--no-live-prices` uses bulk index prices. Use `--deck <name>` when the config name doesn't match its `decks/<name>/deck.txt`.
 
 Once the deck is physically assembled, import `deck.txt` into Mythic Tools and save the list as `decks/<deckname>/deck.txt` so its cards count as taken. Never put a draft in `decks/`.

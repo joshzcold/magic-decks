@@ -74,6 +74,9 @@ h3 { margin: 18px 0 8px; font-size: 16px; color: var(--text-secondary); font-wei
 .group-by button.on { background: var(--text-primary); border-color: var(--text-primary); color: var(--surface-1); }
 .swap .round { font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
 .swap .optional { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+.swap .optional.temp { color: #d97706; }
+.side .meta.wait { color: #d97706; font-weight: 600; }
+.card .tag.standin { background: #d97706; font-size: 12px; }
 .swap .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .swap .actions button { white-space: nowrap; padding: 5px 10px; }
 .swap textarea { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; padding: 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); resize: vertical; min-height: 34px; }
@@ -185,6 +188,15 @@ function afterList() {
   });
   return list;
 }
+// Temporary swaps hold a slot with a free stand-in until the real card is bought, so the buy list ignores them.
+function targetList() {
+  const list = afterList();
+  D.swaps.filter(s => s.temporary && applied(s)).forEach(s => {
+    if (s.add_key) { list[s.add_key] = (list[s.add_key] || 0) - 1; if (list[s.add_key] <= 0) delete list[s.add_key]; }
+    if (s.cut_key) list[s.cut_key] = (list[s.cut_key] || 0) + 1;
+  });
+  return list;
+}
 function stats(list) {
   const s = {total: 0, lands: 0, ramp: 0, draw: 0, interaction: 0, wrath: 0, curve: Array(8).fill(0), mv: 0, spells: 0,
              sources: {W: 0, U: 0, B: 0, R: 0, G: 0}, pips: {W: 0, U: 0, B: 0, R: 0, G: 0}};
@@ -203,7 +215,7 @@ function stats(list) {
 function cardHTML(k, opts = {}) {
   const c = C[k];
   if (!k || !c) return `<div class="card empty">${esc(opts.empty || "—")}</div>`;
-  const label = opts.tag === "new" ? "NEW" : opts.tag === "cut" ? "CUT" : opts.tag === "buy" ? `BUY $${(c.price || 0).toFixed(2)}` : "";
+  const label = opts.tag === "new" ? "NEW" : opts.tag === "cut" ? "CUT" : opts.tag === "buy" ? `BUY $${(c.price || 0).toFixed(2)}` : opts.tag === "standin" ? "STAND-IN" : "";
   const tag = opts.tag ? `<span class="tag ${opts.tag}">${label}</span>` : "";
   const qty = opts.qty > 1 ? `<span class="qty">×${opts.qty}</span>` : "";
   const tip = esc(`${c.name}${c.type ? " — " + c.type : ""}`);
@@ -221,7 +233,7 @@ function checkbox(field, on, label, title) {
   return `<label class="pull" title="${title}"><input type="checkbox" data-field="${field}" ${on ? "checked" : ""}> ${label}</label>`;
 }
 // A swap is done when the cut card is pulled from the deck and the added card is found in the collection.
-function isDone(s, d) { return s.applied || (d.status === "accepted" && (!s.cut_key || d.pulled) && (!s.add_key || d.found)); }
+function isDone(s, d) { return s.applied || (d.status === "accepted" && (!s.cut_key || s.temporary || d.pulled) && (!s.add_key || d.found)); }
 
 function renderTabs(first = false) {
   const served = location.protocol.startsWith("http");
@@ -280,8 +292,8 @@ function renderSwaps() {
     const d = decisions[s.id];
     const acc = d.status === "accepted";
     return `<div class="swap ${d.status}${isDone(s, d) ? " done" : ""}" data-id="${s.id}">
-      ${side(s.cut_key, "Empty slot", acc ? checkbox("pulled", d.pulled, "Pulled", "Taken out of the deck") : "", acc && d.pulled)}<div class="arrow">→</div>${side(s.add_key, "Nothing", acc ? checkbox("found", d.found, "Found", "Found in the collection") : "", acc && d.found)}
-      <div>${s.applied ? '<div class="round"><b>✓ Applied to deck.txt</b></div>' : ""}${groupBy === "type" && s.round ? `<div class="round">${esc(s.round)}</div>` : ""}${s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>${s.reply ? `<div class="reply"><b>Claude:</b> ${esc(s.reply)}</div>` : ""}
+      ${side(s.cut_key, "Empty slot", acc && !s.temporary ? checkbox("pulled", d.pulled, "Pulled", "Taken out of the deck") : s.temporary ? '<div class="meta wait">Still to buy</div>' : "", acc && d.pulled)}<div class="arrow">→</div>${side(s.add_key, "Nothing", acc ? checkbox("found", d.found, "Found", "Found in the collection") : "", acc && d.found)}
+      <div>${s.applied ? '<div class="round"><b>✓ Applied to deck.txt</b></div>' : ""}${groupBy === "type" && s.round ? `<div class="round">${esc(s.round)}</div>` : ""}${s.temporary ? '<div class="optional temp">Temporary stand-in · swap back when bought</div>' : s.optional ? '<div class="optional">Optional</div>' : ""}<div class="reason">${esc(s.reason)}</div>${s.reply ? `<div class="reply"><b>Claude:</b> ${esc(s.reply)}</div>` : ""}
         <div class="actions"><button data-act="accepted" class="${d.status === "accepted" ? "on-accept" : ""}">✓ Accept</button>
         <button data-act="rejected" class="${d.status === "rejected" ? "on-reject" : ""}">✕ Reject</button>
         <button data-act="comment" class="${d.status === "comment" ? "on-comment" : ""}">💬 Comment</button></div>
@@ -352,6 +364,7 @@ function buyCount(k, after) {
   return Math.max(0, (after[k] || 0) - (D.draft ? 0 : (D.list[k] || 0)) - (c.free || 0));
 }
 function renderBuy(after) {
+  after = targetList();
   const keys = Object.keys(after).filter(k => buyCount(k, after) > 0)
     .sort((a, b) => (C[b].price || 0) - (C[a].price || 0) || C[a].name.localeCompare(C[b].name));
   $("buy-section").hidden = !keys.length;
@@ -361,7 +374,7 @@ function renderBuy(after) {
   $("buy").innerHTML = `<div class="buy-total">${keys.length} card${keys.length > 1 ? "s" : ""} · $${total.toFixed(2)}</div><ul class="buy-list">${rows}</ul>`;
 }
 function buyText() {
-  const after = afterList();
+  const after = targetList();
   return Object.keys(after).filter(k => buyCount(k, after) > 0)
     .sort((a, b) => C[a].name.localeCompare(C[b].name))
     .map(k => `${buyCount(k, after)} ${C[k].name}`).join("\n");
@@ -375,7 +388,7 @@ function lgsGroup(c) {
   return cols.length > 1 ? "Multicolor" : NAMES[cols[0]] || "Colorless";
 }
 function lgsText() {
-  const after = afterList();
+  const after = targetList();
   const keys = Object.keys(after).filter(k => buyCount(k, after) > 0);
   const groups = {};
   keys.forEach(k => (groups[lgsGroup(C[k])] ||= []).push(k));
@@ -405,16 +418,20 @@ function legacyCopy(text) {
   return ok;
 }
 function renderDeck(after) {
+  const temp = D.swaps.filter(s => s.temporary && applied(s));
+  const standins = new Set(temp.map(s => s.add_key));
+  const waiting = new Set(temp.map(s => s.cut_key).filter(Boolean));
   const added = new Set(D.swaps.filter(applied).map(s => s.add_key));
-  const cut = D.swaps.filter(applied).map(s => s.cut_key).filter(k => k && !after[k]);
+  const cut = D.swaps.filter(applied).map(s => s.cut_key).filter(k => k && !after[k] && !waiting.has(k));
   const order = [...D.plan.map(p => p.name), "Ramp", "Card draw", "Interaction", "Wraths", "Other", "Lands"];
   const groups = {};
   Object.keys(after).forEach(k => (groups[groupOf(k)] ||= []).push(k));
   const sortKeys = ks => ks.sort((a, b) => (C[a]?.cmc || 0) - (C[b]?.cmc || 0) || (C[a]?.name || a).localeCompare(C[b]?.name || b));
   let html = order.filter(g => groups[g]).map(g => {
     const n = groups[g].reduce((t, k) => t + after[k], 0);
-    return `<h3>${esc(g)} (${n})</h3><div class="grid-cards">${sortKeys(groups[g]).map(k => cardHTML(k, {qty: after[k], tag: buyCount(k, after) ? "buy" : added.has(k) && !D.list[k] ? "new" : ""})).join("")}</div>`;
+    return `<h3>${esc(g)} (${n})</h3><div class="grid-cards">${sortKeys(groups[g]).map(k => cardHTML(k, {qty: after[k], tag: standins.has(k) ? "standin" : buyCount(k, after) ? "buy" : added.has(k) && !D.list[k] ? "new" : ""})).join("")}</div>`;
   }).join("");
+  if (waiting.size) html += `<h3>Waiting to buy (${waiting.size}): stand-ins hold these slots</h3><div class="grid-cards">${[...waiting].map(k => cardHTML(k, {tag: "buy"})).join("")}</div>`;
   if (cut.length) html += `<h3>Cut (${cut.length})</h3><div class="grid-cards">${cut.map(k => cardHTML(k, {tag: "cut"})).join("")}</div>`;
   $("deck").innerHTML = html;
 }

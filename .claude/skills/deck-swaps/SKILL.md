@@ -24,6 +24,7 @@ If `collection.py` warns about double-entered decks, write `tmp/collection_clean
 
 - Search the free pool by what the goal needs (oracle text patterns, colors inside the commander's identity), not only by EDHREC lists. EDHREC (`find_buildable_commanders.py --commander`) is a source of ideas, never the reason.
 - Only suggest cards with a free copy (owned copies exceed copies used in all `decks/*/deck.txt`).
+- Prefer free copies from regular sets. When every free copy is from a Commander precon set, mention it: precons not in `decks/` and double-entered precons make those copies look free when they aren't.
 - When several decks want the same single free copy, give it to the deck that uses it best and don't suggest it twice.
 - Check commander interactions by hand. Example: Ophiomancer does nothing next to The Serpent Society, which is itself a Snake.
 
