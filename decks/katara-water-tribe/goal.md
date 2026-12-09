@@ -10,7 +10,7 @@ Azorius go-wide tokens with Waterbend. Make a wide board of tokens, then use Kat
 2. **Draw-two engines:** The Council of Four, Teferi's Ageless Insight, Faerie Mastermind, Shorikai.
 3. **Anthems and counters** that stack on top of Waterbend: Intangible Virtue, Cathars' Crusade, Divine Visitation, Ajani.
 4. **Evasion and combat tricks:** Aven Wind Guide, Odric, Loyal Unicorn, Willie Lumpkin.
-5. **Defence** while building up: Ghostly Prison, Propaganda, counterspells, Grasp of Fate.
+5. **Defence** while building up: Propaganda, Secure Detention, counterspells, Grasp of Fate.
 
 ## What a Card Needs
 

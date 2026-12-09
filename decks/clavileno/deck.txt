@@ -1,0 +1,83 @@
+1 Clavileño, First of the Blessed (LCC) 2 [Commander]
+1 Arcane Signet (TRC) 485
+1 Austere Command (TRC) 418
+1 Bartolomé del Presidio (LCI) 224
+1 Blade of the Bloodchief (LCC) 300
+1 Blood Artist (SOC) 209
+1 Bloodghast (SOC) 210
+1 Bloodline Necromancer (LCC) 185
+1 Bloodtracker (LCC) 186
+1 Bojuka Bog (SOC) 363
+1 Butcher of Malakir (LCC) 187
+1 Carmen, Cruel Skymarcher (LCC) 5
+1 Champion of Dusk (LCC) 188
+1 Charismatic Conqueror (LCC) 70
+1 Command Tower (TRC) 521
+1 Commander's Sphere (TRC) 487
+1 Cordial Vampire (LCC) 189
+1 Crossway Troublemakers (J25) 417
+1 Cruel Celebrant (LCC) 267
+1 Damn (DRC) 89
+1 Drana, Liberator of Malakir (LCC) 193
+1 Dusk Legion Sergeant (LCC) 80
+1 Dusk Legion Zealot (LCC) 194
+1 Elenda's Hierophant (LCC) 71
+1 Elenda, the Dusk Rose (LCC) 268
+1 Enduring Tenacity (DSK) 95
+1 Etchings of the Chosen (LCC) 269
+1 Exquisite Blood (LCC) 195
+1 Falkenrath Noble (J25) 441
+1 Glass-Cast Heart (LCC) 199
+1 Heirloom Blade (LCC) 303
+1 Indulgent Aristocrat (INR) 118
+1 Isolated Chapel (TRC) 539
+1 Kindred Boon (LCC) 129
+1 Legion Lieutenant (LCC) 275
+1 March of the Canonized (LCC) 73
+1 Martyr of Dusk (LCC) 132
+1 Master of Dark Rites (LCC) 83
+1 Mavren Fein, Dusk Apostle (LCC) 133
+1 Mind Stone (TRC) 497
+1 Myriad Landscape (EOC) 169
+1 New Blood (LCC) 202
+1 Nighthawk Scavenger (OTC) 144
+1 Oathsworn Vampire (LCC) 204
+1 Olivia's Wrath (LCC) 205
+1 Order of Sacred Dusk (LCC) 97
+1 Orzhov Basilica (DRC) 164
+1 Orzhov Signet (TDC) 323
+1 Pact of the Serpent (LCC) 206
+1 Path of Ancestry (TRC) 545
+1 Patron of the Vein (LCC) 207
+7 Plains (MDD) 292
+1 Promise of Aclazotz // Foul Rebirth (LCC) 84
+1 Radiant Destiny (LCC) 135
+1 Redemption Choir (LCC) 74
+1 Return to Dust (TRC) 427
+1 Rogue's Passage (TRC) 552
+1 Ruthless Lawbringer (OTJ) 229
+1 Sanctum Seeker (J25) 485
+1 Secluded Courtyard (MSC) 265
+1 Shineshadow Snarl (TRC) 558
+1 Sol Ring (TRC) 499
+1 Sorin, Lord of Innistrad (LCC) 289
+12 Swamp (MDD) 296
+1 Swiftfoot Boots (TRC) 501
+1 Swords to Plowshares (TRC) 429
+1 Tainted Field (DSC) 302
+1 Talisman of Hierarchy (TRC) 506
+1 Temple of Silence (SOC) 415
+1 Temple of the False God (TRC) 570
+1 Timothar, Baron of Bats (LCC) 210
+1 Twilight Prophet (MKC) 143
+1 Unclaimed Territory (MSC) 275
+1 Utter End (DSC) 91
+1 Vault of the Archangel (TDC) 410
+1 Village Rites (INR) 137
+1 Viscera Seer (SOC) 229
+1 Voldaren Estate (LCC) 369
+1 Vona, Butcher of Magan (LCC) 293
+1 Wayfarer's Bauble (TRC) 511
+1 Welcoming Vampire (TDC) 140
+1 Windbrisk Heights (TDC) 411
+1 Yahenni, Undying Partisan (SOC) 232
