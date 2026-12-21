@@ -6,7 +6,6 @@
 1 Banishing Light
 1 Big Score
 1 Bitter Triumph
-1 Black Waltz No. 3
 1 Blasphemous Edict
 1 Boros Signet
 1 Canyon Slough
@@ -45,9 +44,7 @@
 1 Mother of Runes
 5 Mountain
 1 Nomad Outpost
-1 Obsessive Pursuit
 1 Ophiomancer
-1 Origin of Black Widow
 1 Palace Jailer
 1 Path of Ancestry
 5 Plains
@@ -86,3 +83,6 @@
 1 Custodi Lich
 1 Garrulous Sycophant
 1 Smothering Tithe
+1 Marchesa's Decree
+1 Breena, the Demagogue
+1 Elspeth, Sun's Champion
