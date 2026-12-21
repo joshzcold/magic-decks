@@ -49,8 +49,16 @@ def main() -> None:
     applied = []
     for i, swap in enumerate(proposal["swaps"]):
         sid = swap.get("id") or str(i + 1)
-        if not finished(swap, decisions.get(sid, {})):
+        decision = decisions.get(sid, {})
+        options = swap.get("options") or []
+        # A swap with options adds the one chosen on the page; once applied it keeps only that card.
+        chosen = options[min(decision.get("choice") or 0, len(options) - 1)] if options else None
+        if not finished({**swap, "add": chosen["add"]} if chosen else swap, decision):
             continue
+        if chosen:
+            swap.pop("options")
+            swap["add"] = chosen["add"]
+            swap["reason"] = chosen.get("reason", swap.get("reason", ""))
         if swap.get("cut"):
             lines = remove_one(lines, swap["cut"])
         if swap.get("add"):

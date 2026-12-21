@@ -69,6 +69,14 @@ h3 { margin: 18px 0 8px; font-size: 16px; color: var(--text-secondary); font-wei
 .swap .side .meta { font-size: 12px; color: var(--text-secondary); }
 .swap .reason { font-size: 14px; }
 .swap .reply { margin-top: 8px; padding: 6px 9px; border-left: 3px solid var(--accent); background: var(--surface-0); font-size: 13px; color: var(--text-secondary); }
+.swap .options { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 10px; }
+.swap .options-label { font-size: 12px; font-weight: 600; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+.swap .option-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.swap .option { width: 130px; display: flex; flex-direction: column; gap: 3px; padding: 4px; border: 2px solid var(--border); border-radius: 8px; background: var(--surface-0); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.swap .option.chosen { border-color: var(--good); box-shadow: 0 0 0 2px color-mix(in srgb, var(--good) 30%, transparent); }
+.swap .option:not(.chosen) .card { filter: saturate(.6); opacity: .8; }
+.swap .option .oname { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.swap .option .ometa { font-size: 11px; color: var(--text-secondary); }
 .group-by { display: flex; gap: 6px; align-items: center; margin: 4px 0 6px; font-size: 13px; color: var(--text-secondary); }
 .group-by button { padding: 3px 10px; font-size: 13px; }
 .group-by button.on { background: var(--text-primary); border-color: var(--text-primary); color: var(--surface-1); }
@@ -110,6 +118,20 @@ details td, details th { padding: 2px 10px 2px 0; text-align: left; }
 .step h3 { margin: 0; color: var(--text-primary); }
 .step .note { font-size: 13px; color: var(--text-secondary); margin: 2px 0 8px; }
 .step .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.combos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.combo { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.combo.missing { border-style: dashed; }
+.combo h3 { margin: 0; color: var(--text-primary); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.combo .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; color: #fff; background: var(--text-secondary); }
+.combo .kind.infinite { background: #7c3aed; }
+.combo .status { font-size: 12px; font-weight: 600; color: var(--good); }
+.combo.missing .status { color: #d97706; }
+.combo .pieces { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+.combo .pieces .card { width: 92px; flex: none; cursor: zoom-in; }
+.combo .plus { font-size: 20px; color: var(--text-secondary); }
+.combo .how { font-size: 14px; margin: 0 0 4px; }
+.combo .result { font-size: 13px; color: var(--text-secondary); margin: 0; }
+.card .tag.missing { background: #d97706; }
 .flow { align-self: center; font-size: 26px; color: var(--text-secondary); }
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .grid-cards .card, .thumbs .card { cursor: zoom-in; }
@@ -157,6 +179,11 @@ details td, details th { padding: 2px 10px 2px 0; text-align: left; }
       <p class="hint">How the deck wins, from goal.md, with the cards that serve each step after the swaps.</p>
       <div class="plan" id="plan"></div>
     </section>
+    <section id="combo-section" hidden>
+      <h2>Combos</h2>
+      <p class="hint">Card combinations that win or snowball, checked against the deck after the swaps.</p>
+      <div class="combos" id="combos"></div>
+    </section>
     <h2>Deck after swaps</h2>
     <div id="deck"></div>
   </main>
@@ -170,6 +197,13 @@ const decisions = {};
 D.swaps.forEach((s, i) => { s.id = s.id || String(i + 1); decisions[s.id] = Object.assign({status: "pending", note: "", pulled: false, found: false}, D.decisions[s.id] || {}); });
 const saved = JSON.parse(localStorage.getItem("deckview:" + D.deck) || "{}");
 for (const id in saved) if (decisions[id] && decisions[id].status === "pending" && !D.decisions[id]) decisions[id] = saved[id];
+// A swap with options adds whichever one is chosen, so its add card and reason follow the choice.
+D.swaps.filter(s => s.options && s.options.length && !s.applied).forEach(s => {
+  const pick = () => s.options[Math.min(decisions[s.id].choice || 0, s.options.length - 1)];
+  Object.defineProperty(s, "add_key", {get: () => pick().add_key});
+  Object.defineProperty(s, "add", {get: () => pick().add});
+  Object.defineProperty(s, "reason", {get: () => pick().reason || ""});
+});
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
@@ -215,7 +249,7 @@ function stats(list) {
 function cardHTML(k, opts = {}) {
   const c = C[k];
   if (!k || !c) return `<div class="card empty">${esc(opts.empty || "—")}</div>`;
-  const label = opts.tag === "new" ? "NEW" : opts.tag === "cut" ? "CUT" : opts.tag === "buy" ? `BUY $${(c.price || 0).toFixed(2)}` : opts.tag === "standin" ? "STAND-IN" : "";
+  const label = opts.tag === "new" ? "NEW" : opts.tag === "missing" ? "NOT IN DECK" : opts.tag === "cut" ? "CUT" : opts.tag === "buy" ? `BUY $${(c.price || 0).toFixed(2)}` : opts.tag === "standin" ? "STAND-IN" : "";
   const tag = opts.tag ? `<span class="tag ${opts.tag}">${label}</span>` : "";
   const qty = opts.qty > 1 ? `<span class="qty">×${opts.qty}</span>` : "";
   const tip = esc(`${c.name}${c.type ? " — " + c.type : ""}`);
@@ -297,7 +331,7 @@ function renderSwaps() {
         <div class="actions"><button data-act="accepted" class="${d.status === "accepted" ? "on-accept" : ""}">✓ Accept</button>
         <button data-act="rejected" class="${d.status === "rejected" ? "on-reject" : ""}">✕ Reject</button>
         <button data-act="comment" class="${d.status === "comment" ? "on-comment" : ""}">💬 Comment</button></div>
-        <textarea placeholder="${d.status === "comment" ? "What are you unsure about? Claude will answer or rework this swap" : "Note (e.g. try a different land)"}">${esc(d.note)}</textarea></div></div>`;
+        <textarea placeholder="${d.status === "comment" ? "What are you unsure about? Claude will answer or rework this swap" : "Note (e.g. try a different land)"}">${esc(d.note)}</textarea></div>${optionsHTML(s, d)}</div>`;
   }).join("")}</div>`).join("");
 }
 
@@ -355,6 +389,18 @@ function renderPlan(after) {
     const keys = p.keys.filter(k => after[k] || cut.has(k) || D.list[k]);
     const thumbs = keys.map(k => cardHTML(k, {tag: !after[k] ? "cut" : added.has(k) && !D.list[k] ? "new" : ""})).join("");
     return `${i ? '<div class="flow">→</div>' : ""}<div class="step"><h3>${esc(p.name)}</h3><div class="note">${esc(p.note || "")}</div><div class="thumbs">${thumbs}</div></div>`;
+  }).join("");
+}
+function renderCombos(after) {
+  const combos = D.combos || [];
+  $("combo-section").hidden = !combos.length;
+  const added = new Set(D.swaps.filter(applied).map(s => s.add_key));
+  $("combos").innerHTML = combos.map(co => {
+    const missing = co.keys.filter(k => !after[k]);
+    const pieces = co.keys.map(k => cardHTML(k, {tag: !after[k] ? "missing" : added.has(k) && !D.list[k] ? "new" : ""})).join('<span class="plus">+</span>');
+    const status = missing.length ? `Needs ${missing.map(k => (C[k] || {}).name || k).join(", ")}` : "In the deck";
+    return `<div class="combo${missing.length ? " missing" : ""}"><h3>${esc(co.name)}<span class="kind ${co.kind === "Infinite" ? "infinite" : ""}">${esc(co.kind || "Engine")}</span><span class="status">${esc(status)}</span></h3>
+      <div class="pieces">${pieces}</div><p class="how">${esc(co.how || "")}</p><p class="result">${esc(co.result || "")}</p></div>`;
   }).join("");
 }
 // A draft owns nothing yet; a built deck already owns its own list, so only extra copies need a free one.
@@ -438,7 +484,16 @@ function renderDeck(after) {
 
 function render() {
   const after = afterList(), now = stats(D.list), aft = stats(after);
-  renderTabs(); renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderBuy(after); renderDeck(after);
+  renderTabs(); renderCounts(); renderTiles(now, aft); renderSwaps(); renderCharts(now, aft); renderPlan(after); renderCombos(after); renderBuy(after); renderDeck(after);
+}
+function optionsHTML(s, d) {
+  if (!s.options || s.options.length < 2 || s.applied) return "";
+  const chosen = Math.min(d.choice || 0, s.options.length - 1);
+  return `<div class="options"><div class="options-label">${s.options.length} options · pick one</div><div class="option-row">${s.options.map((o, i) => {
+    const c = C[o.add_key] || {name: o.add};
+    const owned = c.free > 0 ? `${c.free} free` : "no free copy";
+    return `<button class="option${i === chosen ? " chosen" : ""}" data-choice="${i}" title="${esc(o.reason || "")}">${cardHTML(o.add_key)}<span class="oname">${esc(c.name)}${money(c.price || 0)}</span><span class="ometa">${esc(owned)}</span></button>`;
+  }).join("")}</div></div>`;
 }
 function payload() { return {deck: D.deck, swaps: decisions, swap_list: D.swaps.map(s => ({id: s.id, cut: s.cut || null, add: s.add || null, ...decisions[s.id]}))}; }
 const SERVED = location.protocol.startsWith("http");
@@ -469,6 +524,12 @@ window.addEventListener("pagehide", () => {
 });
 
 $("swaps").addEventListener("click", e => {
+  const o = e.target.closest("button[data-choice]");
+  if (o) {
+    const d = decisions[o.closest(".swap").dataset.id];
+    if ((d.choice || 0) !== +o.dataset.choice) { d.choice = +o.dataset.choice; d.found = false; remember(); render(); }
+    return;
+  }
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const id = b.closest(".swap").dataset.id, d = decisions[id];
   d.status = d.status === b.dataset.act ? "pending" : b.dataset.act;
@@ -517,7 +578,7 @@ document.addEventListener("mouseover", e => { const t = e.target.closest("[data-
 document.addEventListener("mousemove", e => { tip.style.left = Math.min(innerWidth - 270, e.clientX + 14) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
 document.addEventListener("click", e => {
   const c = e.target.closest(".card[data-img]");
-  if (c && c.dataset.img && !e.target.closest(".swap .actions")) { $("zoom").querySelector("img").src = c.dataset.img.replace("/normal/", "/large/"); $("zoom").style.display = "flex"; }
+  if (c && c.dataset.img && !e.target.closest(".swap .actions") && !e.target.closest(".swap .options")) { $("zoom").querySelector("img").src = c.dataset.img.replace("/normal/", "/large/"); $("zoom").style.display = "flex"; }
 });
 $("zoom").addEventListener("click", () => $("zoom").style.display = "none");
 if (!D.swaps.length || SERVED) $("save").hidden = true;

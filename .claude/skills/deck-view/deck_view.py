@@ -167,7 +167,7 @@ def build(deck: str, collection: str | None) -> Path:
     set_collection_path(collection)
     col = load_collection()
     index = load_index()
-    free = col.free()
+    free = col.free(owner=deck)
     deck_path = deck_dir(deck) / "deck.txt"
     if not deck_path.exists():
         raise SystemExit(f"{deck_path} not found")
@@ -188,6 +188,12 @@ def build(deck: str, collection: str | None) -> Path:
         for side in ("cut", "add"):
             if swap.get(side):
                 names.setdefault(card_key(swap[side]), swap[side])
+    for swap in proposal.get("swaps", []):
+        for option in swap.get("options", []):
+            names.setdefault(card_key(option["add"]), option["add"])
+    for combo in proposal.get("combos", []):
+        for name in combo.get("cards", []):
+            names.setdefault(card_key(name), name)
     cards = {key: card_record(index.get(key, {}).get("name", name), index, free, identity) for key, name in names.items()}
     # Rules-text patterns miss some roles (X-damage wipes, edicts), so swaps.json can set a card's categories by hand.
     for name, cats in proposal.get("categories", {}).items():
@@ -197,16 +203,22 @@ def build(deck: str, collection: str | None) -> Path:
     for swap in proposal.get("swaps", []):
         swap["cut_key"] = card_key(swap["cut"]) if swap.get("cut") else None
         swap["add_key"] = card_key(swap["add"]) if swap.get("add") else None
+        for option in swap.get("options", []):
+            option["add_key"] = card_key(option["add"])
     plan = proposal.get("plan")
     if plan:
         for step in plan:
             step["keys"] = [card_key(n) for n in step.get("cards", [])]
     else:
         plan = goal_steps(deck_dir(deck) / "goal.md", {k: cards[k]["name"] for k in cards})
+    combos = proposal.get("combos", [])
+    for combo in combos:
+        combo["keys"] = [card_key(n) for n in combo.get("cards", [])]
     for swap in proposal.get("swaps", []):
         step = next((s for s in plan if s["name"] == swap.get("step")), None)
-        if step and swap["add_key"] and swap["add_key"] not in step["keys"]:
-            step["keys"].append(swap["add_key"])
+        for key in [swap["add_key"]] + [o["add_key"] for o in swap.get("options", [])]:
+            if step and key and key not in step["keys"]:
+                step["keys"].append(key)
 
     data = {
         "deck": deck,
@@ -216,6 +228,7 @@ def build(deck: str, collection: str | None) -> Path:
         "tabs": tabs(),
         "goal": goal_plan(deck_dir(deck) / "goal.md"),
         "plan": plan,
+        "combos": combos,
         "swaps": proposal.get("swaps", []),
         "cards": cards,
         "list": dict(cards_in_deck),
@@ -230,9 +243,9 @@ def build(deck: str, collection: str | None) -> Path:
 
 
 def fresh_module():
-    """This file and the scripts it uses, re-imported whenever one changes, so a running server picks up code edits."""
+    """This file and the scripts it uses, re-imported whenever one changes, so a running server picks up code edits and a rebuilt card index."""
     global _fresh, _fresh_mtime
-    sources = [Path(__file__), Path("scripts/collection.py"), Path("scripts/find_buildable_commanders.py")]
+    sources = [Path(__file__), Path("scripts/collection.py"), Path("scripts/find_buildable_commanders.py"), INDEX_PATH]
     mtime = max(p.stat().st_mtime for p in sources)
     if globals().get("_fresh_mtime") != mtime:
         sys.path.insert(0, str(Path(__file__).parent))

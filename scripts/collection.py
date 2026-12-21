@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 COLLECTION_PATH = Path("collection/collection.csv")
+NOT_MINE_PATH = Path("collection/not_mine.txt")
 DECKS_DIR = Path("decks")
 BASICS = {"plains", "island", "swamp", "mountain", "forest", "wastes"}
 
@@ -80,24 +81,30 @@ class Collection:
     tokens: set[str] = field(default_factory=set)
     printings: dict[str, list[str]] = field(default_factory=dict)
     suspect: Counter = field(default_factory=Counter)
+    reserved: dict[str, Counter] = field(default_factory=dict)
     path: Path = COLLECTION_PATH
 
-    def used(self, exclude_deck: str | None = None) -> Counter:
+    def used(self, exclude_deck: str | None = None, owner: str | None = None) -> Counter:
+        """Copies in active decks, plus copies reserved for a deck that aren't in it yet. The owner's reservations are left out."""
         total: Counter = Counter()
         for deck, cards in self.decks.items():
             if deck != exclude_deck:
                 total.update(cards)
+        for deck, cards in self.reserved.items():
+            if deck not in (exclude_deck, owner):
+                in_deck = self.decks.get(deck, Counter())
+                total.update({k: q - in_deck.get(k, 0) for k, q in cards.items() if q > in_deck.get(k, 0)})
         return total
 
-    def free(self, exclude_deck: str | None = None) -> Counter:
-        """Copies not committed to an active deck. Pass exclude_deck when evaluating that deck itself."""
-        used = self.used(exclude_deck)
+    def free(self, exclude_deck: str | None = None, owner: str | None = None) -> Counter:
+        """Copies not committed to an active deck. Pass exclude_deck when evaluating that deck itself, or owner to
+        let one deck use the cards reserved for it."""
+        used = self.used(exclude_deck, owner)
         return Counter({k: q - used.get(k, 0) for k, q in self.owned.items() if q - used.get(k, 0) > 0})
 
     def free_count(self, name: str, exclude_deck: str | None = None) -> int:
         key = card_key(name)
-        used = sum(cards.get(key, 0) for deck, cards in self.decks.items() if deck != exclude_deck)
-        return max(self.owned.get(key, 0) - used, 0)
+        return max(self.owned.get(key, 0) - self.used(exclude_deck).get(key, 0), 0)
 
     def overcommitted(self) -> dict[str, tuple[int, dict[str, int]]]:
         """Cards whose active-deck usage exceeds owned copies (basics excluded)."""
@@ -174,6 +181,21 @@ def load_collection(collection_path: Path | None = None, decks_dir: Path = DECKS
             )
             if TOKEN_SET.match(row.get("Set Code") or "") or name.endswith(" Emblem"):
                 col.tokens.add(key)
+    # Cards in the export that belong to someone else, as "<qty> <name>  # note" lines. With "@<deck>" the
+    # copies stay in the collection but only that deck can use them.
+    if NOT_MINE_PATH.exists():
+        for line in NOT_MINE_PATH.read_text(encoding="utf-8").splitlines():
+            text = line.split("#")[0]
+            owner = re.search(r"\s@(\S+)", text)
+            parsed = parse_deck_line(re.sub(r"\s@\S+", "", text))
+            if not parsed:
+                continue
+            key = card_key(parsed[1])
+            if owner:
+                col.reserved.setdefault(owner.group(1), Counter())[key] += parsed[0]
+            else:
+                col.owned[key] = max(0, col.owned[key] - parsed[0])
+                col.suspect[key] = min(col.suspect[key], col.owned[key])
     for path in sorted(decks_dir.glob("*/deck.txt")):
         col.decks[path.parent.name] = load_deck(path, col.names)
     return col
@@ -240,7 +262,9 @@ def main() -> None:
             in_decks = {d: c[key] for d, c in col.decks.items() if key in c}
             label = col.names.get(key, name)
             usage = ", ".join(f"{d} x{n}" for d, n in in_decks.items()) or "none"
-            print(f"{label}: owned {owned}, in decks [{usage}], free {col.free_count(name)}")
+            reserved = ", ".join(f"{d} x{c[key]}" for d, c in col.reserved.items() if key in c)
+            print(f"{label}: owned {owned}, in decks [{usage}], free {col.free_count(name)}"
+                  + (f", reserved for [{reserved}]" if reserved else ""))
         return
 
     print(f"Collection: {sum(col.owned.values())} cards, {len(col.owned)} unique ({col.path})")

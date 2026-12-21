@@ -82,6 +82,10 @@ def main() -> None:
 
         prices = card.get("prices") if isinstance(card.get("prices"), dict) else {}
         image_uris = card.get("image_uris") if isinstance(card.get("image_uris"), dict) else {}
+        # Transform and modal double-faced cards keep their images on each face.
+        if not image_uris and card.get("card_faces"):
+            face_images = card["card_faces"][0].get("image_uris")
+            image_uris = face_images if isinstance(face_images, dict) else {}
 
         # Prefer regular printings over premium variants (showcase/borderless/extendedart
         # cost significantly more and don't represent market price for gameplay copies)
