@@ -1,11 +1,8 @@
-1 Ghalta, Primal Hunger (FDC) 8 [Commander]
-1 Arasta of the Endless Web (FDC) 188
+1 Ghalta, Primal Hunger (FDC) 8
 1 Beast Whisperer (FDC) 189
 1 Birds of Paradise (FDC) 191
 1 Carnage Tyrant (FDC) 193
 1 Challenger Troll (FDC) 194
-1 Clifftop Lookout (FDC) 195
-1 Curious Altisaur (FDC) 198
 1 Dungrove Elder (FDC) 199
 1 Elder Gargaroth (FDC) 200
 1 Elvish Mystic (FDC) 202
@@ -21,12 +18,10 @@
 1 Managorger Hydra (FDC) 216
 1 Paradise Druid (FDC) 219
 1 Pugnacious Hammerskull (FDC) 220
-1 Regal Imperiosaur (FDC) 222
 1 Rhonas the Indomitable (FDC) 223
 1 Ripjaw Raptor (FDC) 224
 1 Rishkar, Peema Renegade (FDC) 225
 1 Scavenging Ooze (FDC) 227
-1 Scrapshooter (FDC) 228
 1 Steel Leaf Champion (FDC) 230
 1 Surrak and Goreclaw (FDC) 231
 1 Surrak, the Hunt Caller (FDC) 232
@@ -48,11 +43,9 @@
 1 Overwhelming Stampede (FDC) 218
 1 Rishkar's Expertise (FDC) 226
 1 Shamanic Revelation (FDC) 229
-1 Commander's Sphere (FDC) 250
 1 Rhonas's Monument (FDC) 281
 1 Sol Ring (FDC) 2
 1 Swiftfoot Boots (FDN) 258
-1 Tangleweave Armor (FDC) 234
 1 Colossal Majesty (FDC) 197
 1 Elemental Bond (FDC) 201
 1 Garruk's Uprising (FDC) 206
@@ -67,3 +60,10 @@
 1 Tranquil Thicket (FDC) 316
 1 War Room (FDC) 317
 1 Witch's Clinic (FDC) 318
+1 Ghalta the Unstoppable
+1 Raucous Audience
+1 Selvala, Heart of the Wilds [Commander]
+1 Wood Elves
+1 Canopy Gargantuan
+1 Blossoming Defense
+1 Chomping Changeling

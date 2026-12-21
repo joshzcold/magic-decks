@@ -6,7 +6,7 @@ Mono-green big stompy, rebuilt from the Ghalta precon (tramplesaurus-rex). Selva
 
 ## How It Wins
 
-1. **Mana creatures that don't need Selvala:** Llanowar Elves, Elvish Mystic, Fyndhorn Elves, Birds, Paradise Druid, Llanowar Tribe, Whisperer of the Wilds, Ilysian Caryatid, Sylvan Caryatid, Raucous Audience.
+1. **Mana creatures that don't need Selvala:** Llanowar Elves, Elvish Mystic, Fyndhorn Elves, Birds, Paradise Druid, Llanowar Tribe, Whisperer of the Wilds, Ilysian Caryatid, Wood Elves, Raucous Audience.
 2. **Cheap high power** to turn Selvala on early: Pugnacious Hammerskull, Steel Leaf Champion, Hulking Raptor.
 3. **Big creatures are the threats**, so removal goes at them and not at Selvala: Ghalta, Gigantosaurus, Carnage Tyrant, Terrian, Elder Gargaroth, Surrak and Goreclaw.
 4. **Card draw off creatures:** Selvala, Beast Whisperer, Elemental Bond, Garruk's Uprising, Garruk's Packleader.
