@@ -1,0 +1,3 @@
+# Cards in the Mythic Tools export that aren't mine. collection.py subtracts them from owned counts.
+# Add "@<deck>" to keep a card for that deck only, e.g. my wife's cards for her decks.
+1 Vampiric Tutor  @clavileno  # wife's

@@ -1,6 +1,5 @@
 1 Clavileño, First of the Blessed (LCC) 2 [Commander]
 1 Arcane Signet (TRC) 485
-1 Austere Command (TRC) 418
 1 Bartolomé del Presidio (LCI) 224
 1 Blade of the Bloodchief (LCC) 300
 1 Blood Artist (SOC) 209
@@ -19,7 +18,6 @@
 1 Cruel Celebrant (LCC) 267
 1 Damn (DRC) 89
 1 Drana, Liberator of Malakir (LCC) 193
-1 Dusk Legion Sergeant (LCC) 80
 1 Dusk Legion Zealot (LCC) 194
 1 Elenda's Hierophant (LCC) 71
 1 Elenda, the Dusk Rose (LCC) 268
@@ -28,10 +26,8 @@
 1 Exquisite Blood (LCC) 195
 1 Falkenrath Noble (J25) 441
 1 Glass-Cast Heart (LCC) 199
-1 Heirloom Blade (LCC) 303
 1 Indulgent Aristocrat (INR) 118
 1 Isolated Chapel (TRC) 539
-1 Kindred Boon (LCC) 129
 1 Legion Lieutenant (LCC) 275
 1 March of the Canonized (LCC) 73
 1 Martyr of Dusk (LCC) 132
@@ -41,17 +37,14 @@
 1 Myriad Landscape (EOC) 169
 1 New Blood (LCC) 202
 1 Nighthawk Scavenger (OTC) 144
-1 Oathsworn Vampire (LCC) 204
 1 Olivia's Wrath (LCC) 205
-1 Order of Sacred Dusk (LCC) 97
 1 Orzhov Basilica (DRC) 164
 1 Orzhov Signet (TDC) 323
 1 Pact of the Serpent (LCC) 206
 1 Path of Ancestry (TRC) 545
 1 Patron of the Vein (LCC) 207
-7 Plains (MDD) 292
+6 Plains (MDD) 292
 1 Promise of Aclazotz // Foul Rebirth (LCC) 84
-1 Radiant Destiny (LCC) 135
 1 Redemption Choir (LCC) 74
 1 Return to Dust (TRC) 427
 1 Rogue's Passage (TRC) 552
@@ -61,14 +54,12 @@
 1 Shineshadow Snarl (TRC) 558
 1 Sol Ring (TRC) 499
 1 Sorin, Lord of Innistrad (LCC) 289
-12 Swamp (MDD) 296
-1 Swiftfoot Boots (TRC) 501
+9 Swamp (MDD) 296
 1 Swords to Plowshares (TRC) 429
 1 Tainted Field (DSC) 302
 1 Talisman of Hierarchy (TRC) 506
 1 Temple of Silence (SOC) 415
 1 Temple of the False God (TRC) 570
-1 Timothar, Baron of Bats (LCC) 210
 1 Twilight Prophet (MKC) 143
 1 Unclaimed Territory (MSC) 275
 1 Utter End (DSC) 91
@@ -77,7 +68,20 @@
 1 Viscera Seer (SOC) 229
 1 Voldaren Estate (LCC) 369
 1 Vona, Butcher of Magan (LCC) 293
-1 Wayfarer's Bauble (TRC) 511
 1 Welcoming Vampire (TDC) 140
 1 Windbrisk Heights (TDC) 411
 1 Yahenni, Undying Partisan (SOC) 232
+1 Kindred Judgment
+1 Dark Ritual
+1 Vampiric Tutor
+1 Phyrexian Tower
+1 Shattered Sanctum
+1 Scoured Barrens
+1 Pristine Talisman
+1 Unbury
+1 Entomb
+1 Cardassia Prime
+1 Godless Shrine
+1 Thriving Heath
+1 Forum of Amity
+1 Thought Vessel

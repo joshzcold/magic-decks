@@ -14,7 +14,6 @@
 1 Cloak and Dagger, Entwined
 1 Command Tower
 1 Court of Ire
-1 Darksteel Ingot
 1 Dedicated Commons
 1 Disrupt Decorum
 1 Emberwilde Captain
@@ -26,7 +25,6 @@
 1 Fellwar Stone
 1 Fisk Tower
 1 Forum of Amity
-1 Gaius van Baelsar
 1 Ghostly Prison
 1 Grave Titan
 1 Grave Venerations
@@ -73,7 +71,6 @@
 1 Sundown Pass
 5 Swamp
 1 Swords to Plowshares
-1 Syndic of Tithes
 1 Talisman of Conviction
 1 Terramorphic Expanse
 1 Thorn of the Black Rose
@@ -86,3 +83,6 @@
 1 Unwanted Remake
 1 Wayfarer's Bauble
 1 Windborn Muse
+1 Custodi Lich
+1 Garrulous Sycophant
+1 Smothering Tithe
